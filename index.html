@@ -1,0 +1,2461 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Masterclass de Aprendizado de Máquina — apresentação abrangente de pós-graduação cobrindo todos os 16 capítulos da obra seminal de A. Géron.">
+<title>Masterclass de Machine Learning — 16 Capítulos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Spline+Sans:wght@300;400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+MathJax={tex:{inlineMath:[['\\(','\\)'],['$','$']],displayMath:[['\\[','\\]'],['$$','$$']]},svg:{fontCache:'global'}};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+/* ===== DESIGN TOKENS ===== */
+:root {
+  --font-display: "Space Grotesk", sans-serif;
+  --font-body: "Spline Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+
+  --sp-0: 2px; --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px; --sp-9: 96px; --sp-10: 128px;
+
+  --radius-sm: 8px; --radius-md: 14px; --radius-lg: 22px; --radius-xl: 32px; --radius-2xl: 40px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 150ms; --dur-base: 350ms; --dur-slow: 600ms;
+
+  --ink: #0f1722; --ink-soft: #2d3845; --muted: #5d6b7c;
+  --surface: #ffffff; --surface-alt: #f5f4f0; --surface-strong: #ebe8e2;
+  --canvas: #faf9f6;
+
+  --border: rgba(15, 23, 34, 0.08); --border-strong: rgba(15, 23, 34, 0.16);
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.5);
+  --glass-inner: rgba(255, 255, 255, 0.8);
+
+  --accent: #0d7a73; --accent-soft: rgba(13, 122, 115, 0.08); --accent-glow: rgba(13, 122, 115, 0.18);
+  --success: #4a7c46; --success-soft: rgba(74, 124, 70, 0.1);
+  --warning: #c4944a; --warning-soft: rgba(196, 148, 74, 0.1);
+  --danger: #b85c40; --danger-soft: rgba(184, 92, 64, 0.1);
+  --info: #1f3d5c;
+
+  --shadow-diffuse: 0 2px 4px rgba(15,23,34,0.03), 0 8px 24px rgba(15,23,34,0.05), 0 20px 48px rgba(15,23,34,0.06);
+  --shadow-glass: 0 1px 2px rgba(15,23,34,0.04), 0 4px 16px rgba(15,23,34,0.06);
+  --shadow-float: 0 4px 12px rgba(15,23,34,0.04), 0 12px 36px rgba(15,23,34,0.08), 0 28px 64px rgba(15,23,34,0.1);
+
+  --progress: 0%;
+}
+
+[data-theme="dark"] {
+  --ink: #dfdcd5; --ink-soft: #a8b2bd; --muted: #6e7b88;
+  --surface: #131a1f; --surface-alt: #182228; --surface-strong: #1e2c33;
+  --canvas: #0d1215;
+
+  --border: rgba(223, 220, 213, 0.07); --border-strong: rgba(223, 220, 213, 0.14);
+  --glass-bg: rgba(19, 26, 31, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.06);
+  --glass-inner: rgba(255, 255, 255, 0.03);
+
+  --accent: #2db3a8; --accent-soft: rgba(45, 179, 168, 0.08); --accent-glow: rgba(45, 179, 168, 0.14);
+  --success: #5fa058; --success-soft: rgba(95, 160, 88, 0.1);
+  --warning: #d4a852; --warning-soft: rgba(212, 168, 82, 0.1);
+  --danger: #cc6e52; --danger-soft: rgba(204, 110, 82, 0.1);
+  --info: #5b8ab5;
+
+  --shadow-diffuse: 0 2px 4px rgba(0,0,0,0.12), 0 8px 24px rgba(0,0,0,0.18), 0 20px 48px rgba(0,0,0,0.22);
+  --shadow-glass: 0 1px 2px rgba(0,0,0,0.2), 0 4px 16px rgba(0,0,0,0.18);
+  --shadow-float: 0 4px 12px rgba(0,0,0,0.16), 0 12px 36px rgba(0,0,0,0.24), 0 28px 64px rgba(0,0,0,0.28);
+}
+
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; scroll-behavior: smooth; scroll-padding-top: 100px; }
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--canvas);
+  line-height: 1.65;
+  min-height: 100vh;
+  transition: background var(--dur-slow), color var(--dur-slow);
+  overflow-x: hidden;
+}
+
+/* ===== NOISE TEXTURE (fixed, non-interactive) ===== */
+.noise-layer {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] .noise-layer { opacity: 0.5; }
+
+/* ===== PROGRESS BAR ===== */
+.progress-bar {
+  position: fixed; top: 0; left: 0; height: 2.5px; z-index: 1000;
+  background: linear-gradient(90deg, var(--accent), var(--success));
+  width: var(--progress); transition: width 100ms linear;
+  border-radius: 0 2px 2px 0;
+}
+
+/* ===== TOPBAR (Liquid Glass) ===== */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-6);
+  margin: var(--sp-3) var(--sp-4) 0;
+  border-radius: var(--radius-2xl);
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass), inset 0 1px 0 var(--glass-inner);
+  transition: all var(--dur-base);
+}
+.brand {
+  display: flex; align-items: center; gap: var(--sp-3);
+  font-family: var(--font-display); font-weight: 700; letter-spacing: 0.04em;
+  text-transform: uppercase; font-size: 1rem; white-space: nowrap; color: var(--ink);
+}
+.brand-mark {
+  width: 32px; height: 32px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--success));
+  box-shadow: 0 2px 8px var(--accent-glow);
+  transition: transform var(--dur-base);
+  animation: brand-breathe 4s ease-in-out infinite;
+}
+@keyframes brand-breathe {
+  0%, 100% { box-shadow: 0 2px 8px var(--accent-glow); }
+  50% { box-shadow: 0 4px 18px rgba(13,122,115,0.35); }
+}
+.search-wrap {
+  display: flex; align-items: center; gap: var(--sp-2);
+  background: var(--surface-alt); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0.45rem 1rem;
+  min-width: 200px; flex: 1; max-width: 380px;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.search-wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.search-wrap input {
+  border: none; background: transparent; font-family: var(--font-body);
+  font-size: 0.9rem; width: 100%; color: var(--ink); outline: none;
+}
+.search-wrap input::placeholder { color: var(--muted); }
+.topbar-actions { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 0.3rem 0.8rem; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface-alt);
+  font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--ink-soft); font-family: var(--font-mono);
+}
+
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 0.5rem 1rem; border-radius: 999px;
+  border: 1px solid var(--border-strong); background: var(--surface);
+  font-size: 0.8rem; font-weight: 500; cursor: pointer;
+  transition: all var(--dur-fast) var(--ease-out);
+  font-family: var(--font-body); color: var(--ink);
+  user-select: none;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-glass); border-color: var(--border-strong); }
+.btn:active { transform: translateY(0) scale(0.98); }
+.btn.primary { background: var(--accent); color: #fff; border-color: transparent; }
+.btn.primary:hover { filter: brightness(1.08); box-shadow: 0 4px 16px var(--accent-glow); }
+
+/* ===== HERO (Split Screen, Left-Aligned) ===== */
+.hero {
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: 1fr 1fr;
+  min-height: min(85dvh, 720px);
+  align-items: center; gap: var(--sp-7);
+  max-width: 1400px; margin: var(--sp-5) auto 0; padding: var(--sp-6) var(--sp-6);
+}
+.hero-content { display: grid; gap: var(--sp-5); padding-left: var(--sp-4); }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: var(--sp-2);
+  font-family: var(--font-mono); font-size: 0.68rem;
+  text-transform: uppercase; letter-spacing: 0.22em; color: var(--accent);
+  padding: var(--sp-1) 0;
+}
+.hero-badge .dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+  animation: pulse-dot 2s ease-in-out infinite;
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.5); }
+}
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 4.5vw, 3.6rem);
+  line-height: 1.05; letter-spacing: -0.02em;
+  color: var(--ink); font-weight: 700;
+}
+.hero h1 .highlight {
+  background: linear-gradient(135deg, var(--accent), var(--success));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-desc {
+  color: var(--ink-soft); font-size: 1.05rem; line-height: 1.7;
+  max-width: 48ch;
+}
+.hero-stats {
+  display: flex; gap: var(--sp-5); flex-wrap: wrap;
+}
+.hero-stat {
+  display: grid; gap: 2px;
+}
+.hero-stat .val {
+  font-family: var(--font-display); font-size: 1.6rem; font-weight: 700;
+  color: var(--ink); letter-spacing: -0.01em;
+}
+.hero-stat .lbl {
+  font-size: 0.72rem; color: var(--muted); text-transform: uppercase;
+  letter-spacing: 0.1em; font-family: var(--font-mono);
+}
+
+/* ===== HERO VISUAL (The Perceptron) ===== */
+.hero-visual {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  min-height: 380px; padding: var(--sp-4);
+}
+.nn-graph {
+  width: 100%; max-width: 500px; height: auto;
+}
+
+/* ---- Input / Output nodes (shared) ---- */
+.p-input-node, .p-output-node {
+  animation: node-float 3s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -1.03s);
+}
+@keyframes node-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+.p-fire {
+  animation: fire-pulse 4s ease-in-out infinite;
+  animation-delay: calc(var(--i, -1) * -0.5s);
+}
+@keyframes fire-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.3); opacity: 0.9; }
+}
+.p-label {
+  font-family: var(--font-mono); font-size: 10px; fill: var(--ink);
+  font-weight: 600;
+}
+.p-sublabel {
+  font-family: var(--font-mono); font-size: 7.5px; fill: var(--muted);
+}
+
+/* ---- Weighted edges ---- */
+.p-edge {
+  fill: none; stroke-width: 1; opacity: 0.2;
+}
+.p-edge-in { stroke: var(--accent); }
+.p-edge-out { stroke: var(--success); }
+.p-signal {
+  fill: none; stroke-linecap: round;
+  stroke-dasharray: 0 0 6 400;
+  stroke-width: 2.5;
+  animation: signal-flow 2s linear infinite;
+  animation-delay: var(--d, 0s);
+  filter: url(#glow);
+}
+.p-signal-in { stroke: #15a89e; stroke-opacity: 0.85; }
+.p-signal-out { stroke: #5fa058; stroke-opacity: 0.85; }
+@keyframes signal-flow {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -400; }
+}
+
+/* ---- Central perceptron (computation core) ---- */
+.perceptron-core {
+  animation: core-breathe 3.5s ease-in-out infinite;
+}
+@keyframes core-breathe {
+  0%, 100% { transform-origin: 250px 190px; transform: scale(1); }
+  50% { transform-origin: 250px 190px; transform: scale(1.5); }
+}
+.p-ring {
+  animation: ring-spin var(--speed, 20s) linear infinite;
+  transform-origin: 250px 190px;
+}
+@keyframes ring-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.p-neuron {
+  animation: neuron-glow 3s ease-in-out infinite;
+}
+@keyframes neuron-glow {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+.p-spark {
+  animation: spark-flicker 1.8s ease-in-out infinite;
+}
+@keyframes spark-flicker {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.9; }
+}
+.p-formula {
+  font-family: var(--font-mono); font-size: 9px; fill: var(--muted);
+  letter-spacing: 0.05em;
+}
+.p-sigmoid {
+  animation: sigmoid-shimmer 4s ease-in-out infinite;
+}
+@keyframes sigmoid-shimmer {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 0.35; }
+}
+
+/* ===== MAIN LAYOUT ===== */
+.wrap {
+  position: relative; z-index: 1;
+  max-width: 1400px; margin: 0 auto;
+  padding: var(--sp-5) var(--sp-5) var(--sp-9);
+}
+.layout {
+  display: grid; grid-template-columns: 260px minmax(0, 1fr);
+  gap: var(--sp-6); align-items: start;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  display: grid; gap: var(--sp-3);
+  position: sticky; top: 100px; max-height: calc(100dvh - 130px);
+  overflow-y: auto; padding-right: var(--sp-1);
+}
+.sidebar::-webkit-scrollbar { width: 3px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 2px; }
+
+.panel {
+  background: var(--surface); border-radius: var(--radius-lg);
+  border: 1px solid var(--border); padding: var(--sp-4);
+  box-shadow: var(--shadow-diffuse);
+  transition: background var(--dur-base), border-color var(--dur-base);
+}
+.panel.compact { padding: var(--sp-3); }
+.panel-glass {
+  background: var(--glass-bg); backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass), inset 0 1px 0 var(--glass-inner);
+}
+.panel-title {
+  font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.2em;
+  color: var(--muted); margin-bottom: var(--sp-3);
+  font-family: var(--font-display); font-weight: 600;
+}
+
+.nav { display: grid; gap: var(--sp-1); font-size: 0.84rem; }
+.nav a {
+  display: flex; align-items: center; padding: 0.45rem 0.7rem;
+  border-radius: var(--radius-sm); color: var(--ink-soft);
+  text-decoration: none; gap: var(--sp-2);
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.nav a:hover { background: var(--accent-soft); color: var(--ink); }
+.nav a.active { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.nav a .ch-num {
+  font-family: var(--font-mono); font-size: 0.66rem; color: var(--muted);
+  min-width: 22px; text-align: left;
+}
+
+.kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+.kpi {
+  background: var(--surface-alt); border-radius: var(--radius-md);
+  border: 1px solid var(--border); padding: var(--sp-3);
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast);
+}
+.kpi:hover { transform: translateY(-2px); box-shadow: var(--shadow-glass); }
+.kpi .label { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+.kpi .value { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; color: var(--ink); }
+
+.timeline { display: grid; gap: var(--sp-2); }
+.timeline-item { display: grid; grid-template-columns: 12px 1fr; gap: var(--sp-3); align-items: start; }
+.timeline-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); margin-top: 3px; }
+.timeline-line { width: 1.5px; height: 100%; background: var(--border); margin: 0 auto; }
+.timeline-content { font-size: 0.82rem; color: var(--ink-soft); padding-bottom: var(--sp-2); line-height: 1.4; }
+.timeline-content strong { color: var(--ink); font-family: var(--font-display); font-size: 0.78rem; }
+
+/* ===== MAIN ===== */
+.main { display: grid; gap: var(--sp-3); }
+
+/* ===== CHAPTER CARDS ===== */
+.chapter {
+  scroll-margin-top: 100px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-diffuse);
+  overflow: hidden;
+  transition: background var(--dur-base), border-color var(--dur-base), box-shadow var(--dur-base);
+  animation: chapter-reveal 600ms var(--ease-out) both;
+}
+.chapter:hover { box-shadow: var(--shadow-float); }
+
+@keyframes chapter-reveal {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.chapter-header {
+  padding: var(--sp-5) var(--sp-6) var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  display: grid; gap: var(--sp-3);
+  background: var(--surface-alt);
+}
+.chapter-num {
+  font-family: var(--font-mono); font-size: 0.68rem;
+  text-transform: uppercase; letter-spacing: 0.22em; color: var(--accent);
+}
+.chapter-header h2 {
+  font-family: var(--font-display); font-size: 1.5rem;
+  line-height: 1.15; color: var(--ink); letter-spacing: -0.01em;
+}
+.chapter-meta { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; }
+.tag {
+  padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.68rem;
+  font-family: var(--font-mono); border: 1px solid var(--border); color: var(--muted);
+}
+.read-time {
+  font-family: var(--font-mono); font-size: 0.65rem; color: var(--muted);
+  display: flex; align-items: center; gap: 4px;
+}
+
+.chapter-body { padding: var(--sp-6); display: grid; gap: var(--sp-6); }
+
+.para { color: var(--ink-soft); max-width: 80ch; font-size: 0.95rem; line-height: 1.75; }
+.para strong { color: var(--ink); }
+
+.formula-block {
+  background: var(--surface-alt); border: 1px solid var(--border);
+  border-radius: var(--radius-md); padding: var(--sp-5);
+  overflow-x: auto; text-align: center; font-size: 1.05rem;
+}
+
+.takeaway {
+  background: var(--accent-soft); border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  padding: var(--sp-4) var(--sp-5); display: grid; gap: var(--sp-2);
+}
+.takeaway-title {
+  font-family: var(--font-display); font-size: 0.78rem;
+  text-transform: uppercase; letter-spacing: 0.14em; color: var(--accent); font-weight: 600;
+}
+.takeaway ul { list-style: none; display: grid; gap: var(--sp-1); }
+.takeaway ul li {
+  font-size: 0.9rem; color: var(--ink-soft); padding-left: var(--sp-4); position: relative;
+}
+.takeaway ul li::before {
+  content: '\25C6'; position: absolute; left: 0; color: var(--accent);
+  font-size: 0.55rem; top: 0.35rem;
+}
+
+.accordion { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+.accordion-toggle {
+  width: 100%; text-align: left; padding: var(--sp-3) var(--sp-5);
+  background: var(--surface-alt); border: none;
+  font-family: var(--font-display); font-size: 0.85rem; font-weight: 600;
+  color: var(--ink); cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center;
+  transition: background var(--dur-fast);
+}
+.accordion-toggle:hover { background: var(--surface-strong); }
+.accordion-toggle::after {
+  content: '+'; font-size: 1.1rem; color: var(--accent);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.accordion.open .accordion-toggle::after { content: '\2212'; transform: rotate(180deg); }
+.accordion-body { max-height: 0; overflow: hidden; transition: max-height 500ms var(--ease-out); }
+.accordion.open .accordion-body { max-height: 4000px; }
+.accordion-inner { padding: var(--sp-4) var(--sp-5); border-top: 1px solid var(--border); }
+
+.quiz { display: grid; gap: var(--sp-4); }
+.quiz-q { font-weight: 600; color: var(--ink); margin-bottom: var(--sp-2); font-size: 0.92rem; }
+.quiz-option {
+  display: block; padding: 0.55rem 0.9rem; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); cursor: pointer;
+  transition: all var(--dur-fast) var(--ease-out);
+  font-size: 0.88rem; margin-bottom: 4px; background: var(--surface-alt);
+}
+.quiz-option:hover { background: var(--accent-soft); transform: translateX(3px); }
+.quiz-option:active { transform: translateX(3px) scale(0.99); }
+.quiz-option.correct { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+.quiz-option.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+.quiz-explanation {
+  display: none; padding: var(--sp-3) var(--sp-4);
+  background: var(--surface-alt); border-radius: var(--radius-sm);
+  font-size: 0.85rem; color: var(--ink-soft); margin-top: var(--sp-2);
+  border-left: 3px solid var(--accent);
+  animation: reveal-explanation 300ms var(--ease-out) both;
+}
+.quiz-explanation.show { display: block; }
+@keyframes reveal-explanation {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.code-snip {
+  background: #171e26; color: #d9d5cc; border-radius: var(--radius-md);
+  padding: var(--sp-5); font-family: var(--font-mono); font-size: 0.76rem;
+  line-height: 1.7; overflow-x: auto; white-space: pre;
+  border: 1px solid var(--border-strong);
+}
+[data-theme="dark"] .code-snip { background: #0d1217; }
+
+.chart-wrap {
+  background: var(--surface-alt); border-radius: var(--radius-md);
+  border: 1px solid var(--border); padding: var(--sp-5);
+}
+.chart-wrap canvas { max-height: 320px; }
+
+.concept-map {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--sp-3); padding: var(--sp-2);
+}
+.concept-node {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-md); padding: var(--sp-3);
+  text-align: center; font-size: 0.85rem;
+  transition: all var(--dur-fast) var(--ease-out);
+  box-shadow: var(--shadow-diffuse);
+}
+.concept-node:hover { transform: translateY(-2px); box-shadow: var(--shadow-float); }
+.concept-node .cn-title {
+  font-family: var(--font-display); font-weight: 600; color: var(--accent);
+  margin-bottom: var(--sp-1);
+}
+.concept-node .cn-desc { color: var(--muted); font-size: 0.78rem; }
+
+.chapter-divider {
+  display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-1) 0;
+}
+.chapter-divider::before, .chapter-divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+.chapter-divider .divider-dot {
+  width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: 0.4;
+}
+
+.highlight-box {
+  background: var(--warning-soft); border: 1px solid rgba(196,148,74,0.2);
+  border-radius: var(--radius-md); padding: var(--sp-4) var(--sp-5);
+  border-left: 3px solid var(--warning);
+}
+.highlight-box h4 {
+  color: var(--warning); font-family: var(--font-display);
+  font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em;
+  margin-bottom: var(--sp-2);
+}
+
+.definition {
+  background: var(--surface-alt); border-left: 3px solid var(--info);
+  padding: var(--sp-3) var(--sp-5); border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin: var(--sp-2) 0; font-size: 0.9rem;
+}
+.definition strong { color: var(--info); }
+
+.chapter-stats { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.chapter-stats .stat {
+  font-size: 0.7rem; color: var(--muted); font-family: var(--font-mono);
+  padding: 0.2rem 0.6rem; background: var(--surface-alt); border-radius: 999px;
+  border: 1px solid var(--border);
+}
+
+/* ===== COMPARISON TABLE ===== */
+.comparison-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+.comparison-table th, .comparison-table td { padding: 0.6rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); }
+.comparison-table th { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); background: var(--surface-strong); font-family: var(--font-display); font-weight: 600; }
+.comparison-table tr:hover td { background: var(--accent-soft); }
+.comparison-table tr:last-child td { border-bottom: none; }
+
+/* ===== NO RESULTS ===== */
+.no-results {
+  text-align: center; padding: var(--sp-8) var(--sp-4); color: var(--muted);
+  font-size: 0.95rem; display: none;
+}
+.no-results.show { display: block; }
+
+/* ===== BACK TO TOP ===== */
+.back-top {
+  position: fixed; bottom: var(--sp-6); right: var(--sp-6);
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--accent); color: #fff; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+  box-shadow: 0 4px 20px var(--accent-glow);
+  opacity: 0; transform: translateY(16px); pointer-events: none;
+  transition: all var(--dur-base) var(--ease-out); z-index: 200;
+}
+.back-top.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.back-top:hover { transform: translateY(-2px) scale(1.05); box-shadow: 0 8px 28px rgba(13,122,115,0.4); }
+.back-top:active { transform: translateY(0) scale(0.95); }
+
+/* ===== FOOTER ===== */
+.footer {
+  text-align: center; color: var(--muted); font-size: 0.84rem;
+  margin-top: var(--sp-6); padding: var(--sp-6) var(--sp-4);
+  border-top: 1px solid var(--border);
+}
+.footer p + p { margin-top: var(--sp-2); }
+
+/* ===== ACCESSIBILITY ===== */
+a.skip-link {
+  position: absolute; top: -100px; left: var(--sp-5);
+  background: var(--accent); color: #fff; padding: var(--sp-2) var(--sp-5);
+  border-radius: var(--radius-md); z-index: 10000;
+  font-family: var(--font-display); font-size: 0.85rem;
+  text-decoration: none; transition: top var(--dur-fast);
+}
+a.skip-link:focus { top: var(--sp-4); }
+*:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+
+/* ===== STAGGERED CHAPTER REVEAL ===== */
+.chapter:nth-child(2) { animation-delay: 0ms; }
+.chapter:nth-child(4) { animation-delay: 60ms; }
+.chapter:nth-child(6) { animation-delay: 120ms; }
+.chapter:nth-child(8) { animation-delay: 180ms; }
+.chapter:nth-child(10) { animation-delay: 240ms; }
+.chapter:nth-child(12) { animation-delay: 300ms; }
+.chapter:nth-child(14) { animation-delay: 360ms; }
+.chapter:nth-child(16) { animation-delay: 420ms; }
+.chapter:nth-child(18) { animation-delay: 480ms; }
+.chapter:nth-child(20) { animation-delay: 540ms; }
+.chapter:nth-child(22) { animation-delay: 600ms; }
+.chapter:nth-child(24) { animation-delay: 660ms; }
+.chapter:nth-child(26) { animation-delay: 720ms; }
+.chapter:nth-child(28) { animation-delay: 780ms; }
+.chapter:nth-child(30) { animation-delay: 840ms; }
+.chapter:nth-child(32) { animation-delay: 900ms; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: 220px minmax(0, 1fr); }
+  .hero { grid-template-columns: 1fr 1fr; gap: var(--sp-5); }
+}
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; max-height: none; overflow-y: visible; padding-right: 0; }
+  .hero { grid-template-columns: 1fr; min-height: auto; padding: var(--sp-5) var(--sp-4); }
+  .hero-visual { display: none; }
+  .hero-content { padding-left: 0; }
+  .topbar { margin: var(--sp-2) var(--sp-2) 0; padding: var(--sp-2) var(--sp-4); border-radius: var(--radius-xl); }
+  .search-wrap { max-width: 180px; }
+}
+@media (max-width: 600px) {
+  .topbar { flex-wrap: wrap; padding: var(--sp-2) var(--sp-3); margin: var(--sp-1) var(--sp-1) 0; border-radius: var(--radius-lg); }
+  .search-wrap { min-width: 0; width: 100%; max-width: none; order: 3; }
+  .topbar-actions { order: 2; } .brand { order: 1; font-size: 0.85rem; }
+  .hero { padding: var(--sp-4) var(--sp-3); }
+  .hero h1 { font-size: 1.9rem; }
+  .hero-stats { gap: var(--sp-3); }
+  .hero-stat .val { font-size: 1.3rem; }
+  .chapter-header { padding: var(--sp-4) var(--sp-4) var(--sp-3); }
+  .chapter-header h2 { font-size: 1.25rem; }
+  .chapter-body { padding: var(--sp-4); }
+  .wrap { padding: var(--sp-3) var(--sp-3) var(--sp-6); }
+  .kpi-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+@media print {
+  body { background: #fff; font-size: 12pt; }
+  .noise-layer, .progress-bar, .topbar, .sidebar, .back-top, .accordion, .chart-wrap, .hero-visual { display: none !important; }
+  .layout { grid-template-columns: 1fr; }
+  .chapter { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; page-break-inside: avoid; }
+  .wrap { max-width: 100%; padding: 0; }
+  .hero { min-height: auto; padding: 0; margin: 0 0 var(--sp-4); grid-template-columns: 1fr; }
+}
+
+/* ===== INTERACTIVE LABS ===== */
+.interactive-lab {
+  border: 1px solid var(--accent); border-radius: var(--radius-lg);
+  background: var(--surface); box-shadow: var(--shadow-diffuse);
+  overflow: hidden; margin: var(--sp-2) 0;
+}
+.lab-header {
+  background: var(--accent-soft); padding: var(--sp-3) var(--sp-5);
+  display: flex; align-items: center; gap: var(--sp-3);
+  border-bottom: 1px solid var(--accent-glow);
+}
+.lab-badge {
+  background: var(--accent); color: #fff; font-family: var(--font-mono);
+  font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.15em;
+  padding: 2px 10px; border-radius: 999px;
+}
+.lab-header h4 {
+  font-family: var(--font-display); font-size: 0.88rem; color: var(--ink); margin: 0;
+}
+.lab-body {
+  padding: var(--sp-4) var(--sp-5); display: grid; gap: var(--sp-4);
+}
+.lab-body canvas { max-height: 280px; width: 100% !important; }
+.lab-controls {
+  display: flex; flex-wrap: wrap; gap: var(--sp-4); align-items: center;
+}
+.lab-slider {
+  display: grid; gap: var(--sp-1); flex: 1; min-width: 180px; max-width: 320px;
+}
+.lab-slider label {
+  font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.08em;
+  display: flex; justify-content: space-between;
+}
+.lab-slider label span { color: var(--ink); font-weight: 600; }
+.lab-slider input[type="range"] {
+  -webkit-appearance: none; width: 100%; height: 4px;
+  background: var(--border-strong); border-radius: 2px; outline: none;
+}
+.lab-slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px;
+  background: var(--accent); border-radius: 50%; cursor: pointer;
+  box-shadow: 0 2px 8px var(--accent-glow); transition: transform var(--dur-fast);
+}
+.lab-slider input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+.lab-metrics {
+  display: flex; flex-wrap: wrap; gap: var(--sp-3);
+}
+.lab-metric {
+  background: var(--surface-alt); border-radius: var(--radius-sm);
+  padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border);
+  font-family: var(--font-mono); font-size: 0.7rem;
+}
+.lab-metric .lm-label { color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.6rem; }
+.lab-metric .lm-value { color: var(--ink); font-weight: 600; font-size: 0.85rem; }
+.lab-metric .lm-value.good { color: var(--success); }
+.lab-metric .lm-value.bad { color: var(--danger); }
+.lab-btn {
+  padding: 0.45rem 1rem; border-radius: 999px; border: 1px solid var(--accent);
+  background: var(--surface); color: var(--accent); cursor: pointer;
+  font-family: var(--font-display); font-size: 0.75rem; font-weight: 600;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.lab-btn:hover { background: var(--accent); color: #fff; }
+.lab-btn:active { transform: scale(0.97); }
+.lab-btn.active { background: var(--accent); color: #fff; }
+
+/* Knowledge tracker */
+.knowledge-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 300;
+  background: var(--glass-bg); backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--glass-border);
+  box-shadow: 0 -4px 24px rgba(15,23,34,0.08), inset 0 1px 0 var(--glass-inner);
+  padding: var(--sp-2) var(--sp-5);
+  display: flex; align-items: center; gap: var(--sp-5);
+  font-size: 0.72rem;
+  transition: transform var(--dur-slow);
+  transform: translateY(100%);
+}
+.knowledge-bar.visible { transform: translateY(0); }
+.knowledge-bar .kb-stat {
+  display: flex; align-items: center; gap: var(--sp-2);
+  font-family: var(--font-mono);
+}
+.knowledge-bar .kb-label { color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.6rem; }
+.knowledge-bar .kb-value { color: var(--ink); font-weight: 700; font-size: 0.85rem; }
+.kb-progress {
+  flex: 1; height: 3px; background: var(--border); border-radius: 2px;
+  max-width: 300px; position: relative; overflow: hidden;
+}
+.kb-progress-fill {
+  height: 100%; background: linear-gradient(90deg, var(--accent), var(--success));
+  border-radius: 2px; transition: width 600ms var(--ease-out);
+  width: 0%;
+}
+.kb-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--accent-soft); padding: 3px 10px; border-radius: 999px;
+  font-family: var(--font-mono); font-size: 0.62rem; color: var(--accent);
+  border: 1px solid var(--accent-glow);
+}
+
+@media (max-width: 600px) {
+  .lab-controls { flex-direction: column; align-items: stretch; }
+  .lab-slider { max-width: none; }
+  .knowledge-bar { padding: var(--sp-1) var(--sp-3); gap: var(--sp-2); flex-wrap: wrap; }
+  .knowledge-bar .kb-stat { font-size: 0.65rem; }
+}
+</style>
+</head>
+<body>
+<a href="#mainContent" class="skip-link">Pular para o conteúdo principal</a>
+<div class="noise-layer"></div>
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="topbar" id="topbar">
+    <div class="brand"><span class="brand-mark"></span>Masterclass ML</div>
+    <div class="search-wrap">
+        <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--muted);">/</span>
+        <input type="text" id="searchInput" placeholder="Buscar capítulos, conceitos, fórmulas..." aria-label="Buscar capítulos">
+    </div>
+    <div class="topbar-actions">
+        <span class="chip" id="progressChip">00 / 16</span>
+        <button class="btn" id="themeToggle" aria-label="Alternar modo escuro" title="Alternar modo claro/escuro">&#9680; Tema</button>
+    </div>
+</header>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge"><span class="dot"></span>Masterclass de Pós-Graduação</div>
+    <h1>Machine Learning<br><span class="highlight">na Prática</span></h1>
+    <p class="hero-desc">Uma jornada abrangente de pós-graduação cobrindo todos os 16 capítulos da obra definitiva de Aurélien Géron. Mergulhe profundamente na teoria, na prática e nos fundamentos matemáticos do aprendizado de máquina moderno com Scikit-Learn &amp; TensorFlow.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><span class="val">16</span><span class="lbl">Capítulos</span></div>
+      <div class="hero-stat"><span class="val">40+</span><span class="lbl">Algoritmos</span></div>
+      <div class="hero-stat"><span class="val">50+</span><span class="lbl">Fórmulas</span></div>
+      <div class="hero-stat"><span class="val">48</span><span class="lbl">Quizzes</span></div>
+      <div class="hero-stat"><span class="val">~6h</span><span class="lbl">Leitura</span></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <svg class="nn-graph" viewBox="0 0 500 380" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <radialGradient id="perceptronGlow" cx="45%" cy="38%">
+          <stop offset="0%" stop-color="#e8faf6"/>
+          <stop offset="30%" stop-color="#0d7a73"/>
+          <stop offset="65%" stop-color="#075953"/>
+          <stop offset="100%" stop-color="#032e2b"/>
+        </radialGradient>
+        <radialGradient id="inputGlow" cx="50%" cy="50%">
+          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.7"/>
+          <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="outputGlow" cx="50%" cy="50%">
+          <stop offset="0%" stop-color="var(--success)" stop-opacity="0.7"/>
+          <stop offset="100%" stop-color="var(--success)" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="2.5" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="bigGlow">
+          <feGaussianBlur stdDeviation="5" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- ===== INPUT LAYER (x=75) ===== -->
+      <g class="perceptron-inputs">
+        <g class="p-input-node" style="--i:0">
+          <circle cx="80" cy="80"  r="14" fill="url(#inputGlow)" class="p-fire"/>
+          <circle cx="80" cy="80"  r="7" fill="var(--accent)" filter="url(#glow)"/>
+          <circle cx="80" cy="80"  r="3" fill="#fff" opacity="0.65"/>
+          <text x="97" y="84" class="p-label">x&#x2081;</text>
+          <text x="97" y="98" class="p-sublabel">Features</text>
+        </g>
+        <g class="p-input-node" style="--i:1">
+          <circle cx="80" cy="190" r="16" fill="url(#inputGlow)" class="p-fire"/>
+          <circle cx="80" cy="190" r="8" fill="var(--accent)" filter="url(#glow)"/>
+          <circle cx="80" cy="190" r="3.5" fill="#fff" opacity="0.65"/>
+          <text x="94" y="194" class="p-label">x&#x2082;</text>
+          <text x="94" y="208" class="p-sublabel">Dados</text>
+        </g>
+        <g class="p-input-node" style="--i:2">
+          <circle cx="80" cy="300" r="14" fill="url(#inputGlow)" class="p-fire"/>
+          <circle cx="80" cy="300" r="7" fill="var(--accent)" filter="url(#glow)"/>
+          <circle cx="80" cy="300" r="3" fill="#fff" opacity="0.65"/>
+          <text x="97" y="304" class="p-label">x&#x2083;</text>
+          <text x="97" y="318" class="p-sublabel">R&oacute;tulos</text>
+        </g>
+      </g>
+
+      <!-- ===== WEIGHTED CONNECTIONS (bezier curves) ===== -->
+      <g class="perceptron-edges">
+        <path d="M89 80  Q170 80  220 150" class="p-edge p-edge-in"/>
+        <path d="M86 190 Q170 190 220 190" class="p-edge p-edge-in"/>
+        <path d="M89 300 Q170 300 220 230" class="p-edge p-edge-in"/>
+        <path d="M89 80  Q170 80  220 150" class="p-signal p-signal-in" style="--d:0s"/>
+        <path d="M86 190 Q170 190 220 190" class="p-signal p-signal-in" style="--d:0.4s"/>
+        <path d="M89 300 Q170 300 220 230" class="p-signal p-signal-in" style="--d:0.8s"/>
+      </g>
+
+      <!-- ===== COMPUTATION CORE (center, x=250) ===== -->
+      <g class="perceptron-core">
+        <circle cx="250" cy="190" r="58" fill="none" stroke="var(--accent)" stroke-width="0.7" opacity="0.12" class="p-ring" style="--speed:22s"/>
+        <circle cx="250" cy="190" r="48" fill="none" stroke="var(--success)" stroke-width="0.5" opacity="0.1" class="p-ring" style="--speed:30s;animation-direction:reverse"/>
+        <circle cx="250" cy="190" r="34" fill="rgba(13,122,115,0.05)" stroke="var(--accent)" stroke-width="0.8" opacity="0.18" class="p-ring" style="--speed:16s"/>
+        <circle cx="250" cy="190" r="24" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="8 6" opacity="0.3" stroke-linecap="round" class="p-ring" style="--speed:12s;animation-direction:reverse"/>
+        <circle cx="250" cy="190" r="16" fill="url(#perceptronGlow)" filter="url(#bigGlow)" class="p-neuron"/>
+        <circle cx="250" cy="190" r="7" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="0.8"/>
+        <circle cx="250" cy="190" r="3.5" fill="#fff" opacity="0.7" class="p-spark"/>
+        <text x="250" y="268" text-anchor="middle" class="p-formula">&#x3C3;(&#x3A3; w&#x1D62;x&#x1D62; + b)</text>
+      </g>
+
+      <!-- ===== OUTPUT CONNECTIONS ===== -->
+      <g class="perceptron-edges">
+        <path d="M280 150 Q350 150 410 130" class="p-edge p-edge-out"/>
+        <path d="M284 190 Q350 190 415 190" class="p-edge p-edge-out"/>
+        <path d="M280 230 Q350 230 410 250" class="p-edge p-edge-out"/>
+        <path d="M280 150 Q350 150 410 130" class="p-signal p-signal-out" style="--d:0.2s"/>
+        <path d="M284 190 Q350 190 415 190" class="p-signal p-signal-out" style="--d:0.6s"/>
+        <path d="M280 230 Q350 230 410 250" class="p-signal p-signal-out" style="--d:1.0s"/>
+      </g>
+
+      <!-- ===== OUTPUT LAYER (x=425) ===== -->
+      <g class="perceptron-outputs">
+        <g class="p-output-node" style="--i:0">
+          <circle cx="410" cy="130" r="12" fill="url(#outputGlow)" class="p-fire"/>
+          <circle cx="410" cy="130" r="6" fill="var(--success)" filter="url(#glow)"/>
+          <circle cx="410" cy="130" r="2.5" fill="#fff" opacity="0.65"/>
+          <text x="388" y="126" text-anchor="end" class="p-label">&#x0177;&#x2081;</text>
+        </g>
+        <g class="p-output-node" style="--i:1">
+          <circle cx="415" cy="190" r="15" fill="url(#outputGlow)" class="p-fire"/>
+          <circle cx="415" cy="190" r="7.5" fill="var(--success)" filter="url(#glow)"/>
+          <circle cx="415" cy="190" r="3" fill="#fff" opacity="0.65"/>
+          <text x="393" y="186" text-anchor="end" class="p-label">&#x0177;</text>
+        </g>
+        <g class="p-output-node" style="--i:2">
+          <circle cx="410" cy="250" r="12" fill="url(#outputGlow)" class="p-fire"/>
+          <circle cx="410" cy="250" r="6" fill="var(--success)" filter="url(#glow)"/>
+          <circle cx="410" cy="250" r="2.5" fill="#fff" opacity="0.65"/>
+          <text x="388" y="246" text-anchor="end" class="p-label">&#x0177;&#x2082;</text>
+        </g>
+      </g>
+
+      <!-- ===== DECORATIVE: sigmoid curve ===== -->
+      <path d="M218 166 C225 152, 240 152, 250 166 C260 180, 275 180, 282 166" fill="none" stroke="var(--accent)" stroke-width="0.6" opacity="0.2" class="p-sigmoid"/>
+    </svg>
+  </div>
+</section>
+
+<div class="wrap">
+<div class="layout">
+
+<aside class="sidebar" id="sidebar">
+    <div class="panel panel-glass compact">
+        <div class="panel-title">Capítulos</div>
+        <nav class="nav" id="chapterNav">
+<a href="#ch1"><span class="ch-num">01</span><span>O Panorama do Aprendizado de Máquina</span></a>
+<a href="#ch2"><span class="ch-num">02</span><span>Projeto de ML de Ponta a Ponta</span></a>
+<a href="#ch3"><span class="ch-num">03</span><span>Classificação</span></a>
+<a href="#ch4"><span class="ch-num">04</span><span>Treinamento de Modelos</span></a>
+<a href="#ch5"><span class="ch-num">05</span><span>Máquinas de Vetores de Suporte</span></a>
+<a href="#ch6"><span class="ch-num">06</span><span>Árvores de Decisão</span></a>
+<a href="#ch7"><span class="ch-num">07</span><span>Aprendizado em Conjunto e Florestas Aleatórias</span></a>
+<a href="#ch8"><span class="ch-num">08</span><span>Redução de Dimensionalidade</span></a>
+<a href="#ch9"><span class="ch-num">09</span><span>Introdução ao TensorFlow</span></a>
+<a href="#ch10"><span class="ch-num">10</span><span>Introdução às Redes Neurais Artificiais</span></a>
+<a href="#ch11"><span class="ch-num">11</span><span>Treinamento de Redes Neurais Profundas</span></a>
+<a href="#ch12"><span class="ch-num">12</span><span>Distribuindo o TensorFlow entre Dispositivos e Servidores</span></a>
+<a href="#ch13"><span class="ch-num">13</span><span>Redes Neurais Convolucionais</span></a>
+<a href="#ch14"><span class="ch-num">14</span><span>Redes Neurais Recorrentes</span></a>
+<a href="#ch15"><span class="ch-num">15</span><span>Autoencoders</span></a>
+<a href="#ch16"><span class="ch-num">16</span><span>Aprendizado por Reforço</span></a>
+        </nav>
+    </div>
+    <div class="panel compact">
+        <div class="panel-title">Indicadores da Masterclass</div>
+        <div class="kpi-grid">
+            <div class="kpi"><div class="label">Capítulos</div><div class="value">16</div></div>
+            <div class="kpi"><div class="label">Algoritmos</div><div class="value">40+</div></div>
+            <div class="kpi"><div class="label">Fórmulas</div><div class="value">50+</div></div>
+            <div class="kpi"><div class="label">Quizzes</div><div class="value">48 Qs</div></div>
+        </div>
+    </div>
+    <div class="panel compact">
+        <div class="panel-title">Linha do Tempo do ML</div>
+        <div class="timeline">
+            <div class="timeline-item"><div><div class="timeline-dot"></div><div class="timeline-line"></div></div><div class="timeline-content"><strong>1959</strong><br>Arthur Samuel cunha o termo "Machine Learning"</div></div>
+            <div class="timeline-item"><div><div class="timeline-dot"></div><div class="timeline-line"></div></div><div class="timeline-content"><strong>1986</strong><br>Retropropagação popularizada (Rumelhart, Hinton, Williams)</div></div>
+            <div class="timeline-item"><div><div class="timeline-dot"></div><div class="timeline-line"></div></div><div class="timeline-content"><strong>1997</strong><br>LSTM introduzida (Hochreiter &amp; Schmidhuber)</div></div>
+            <div class="timeline-item"><div><div class="timeline-dot"></div><div class="timeline-line"></div></div><div class="timeline-content"><strong>2012</strong><br>AlexNet vence ImageNet; inicia a era do Deep Learning</div></div>
+            <div class="timeline-item"><div><div class="timeline-dot"></div><div class="timeline-line"></div></div><div class="timeline-content"><strong>2014</strong><br>GANs introduzidas (Goodfellow et al.)</div></div>
+            <div class="timeline-item"><div><div class="timeline-dot"></div><div class="timeline-line"></div></div><div class="timeline-content"><strong>2015</strong><br>ResNet (He et al.); TensorFlow lançado</div></div>
+            <div class="timeline-item"><div><div class="timeline-dot"></div></div><div class="timeline-content"><strong>2017</strong><br>Transformers: "Atenção É Tudo o que Você Precisa"</div></div>
+        </div>
+    </div>
+</aside>
+
+<main class="main" id="mainContent">
+
+<div class="no-results" id="noResults">Nenhum capítulo correspondente encontrado. Tente outros termos de busca.</div>
+
+<article class="chapter" id="ch1" data-chapter="01" data-keywords="supervised unsupervised reinforcement overfitting underfitting cross-validation no free lunch theorem batch online">
+<div class="chapter-header">
+<div class="chapter-num">Capítulo 01</div>
+<h2>O Panorama do Aprendizado de Máquina</h2>
+<div class="chapter-meta">
+<span class="read-time">18 min</span>
+<span class="tag">#fundamentos</span>
+<span class="tag">#supervisionado</span>
+<span class="tag">#não-supervisionado</span>
+</div></div>
+<div class="chapter-body">
+<p class="para">O <strong>Aprendizado de Máquina</strong> (<em>Machine Learning</em>) é a ciência de programar computadores para que aprendam a partir de dados. Arthur Samuel (1959) definiu-o como o "campo de estudo que confere aos computadores a capacidade de aprender sem serem explicitamente programados". Tom Mitchell (1997) forneceu uma definição mais formal: <em>"Diz-se que um programa de computador aprende a partir da experiência E com respeito a alguma tarefa T e alguma medida de desempenho P, se seu desempenho em T, conforme medido por P, melhora com a experiência E."</em></p>
+<p class="para">Os sistemas de AM são classificados pelo <strong>tipo de supervisão</strong> que recebem durante o treinamento. No <strong>aprendizado supervisionado</strong>, os dados de treinamento incluem as soluções desejadas (rótulos): classificação e regressão são as tarefas mais comuns, com algoritmos como k-Vizinhos Mais Próximos, Regressão Linear, Regressão Logística, SVMs, Árvores de Decisão, Florestas Aleatórias e redes neurais. O <strong>aprendizado não supervisionado</strong> lida com dados não rotulados: clusterização (k-Médias, DBSCAN, Análise de Agrupamento Hierárquico), detecção de anomalias e redução de dimensionalidade. O <strong>aprendizado semissupervisionado</strong> combina uma pequena quantidade de dados rotulados com uma grande quantidade de dados não rotulados. O <strong>aprendizado por reforço</strong> envolve um agente que aprende por meio de recompensas e penalidades em um ambiente.</p>
+<p class="para">O aprendizado pode ser <strong>em lote</strong> (offline) ou <strong>online</strong> (incremental). Os principais desafios incluem: <strong>quantidade insuficiente de dados de treinamento</strong>, <strong>dados de treinamento não representativos</strong> (viés de amostragem), <strong>dados de baixa qualidade</strong>, <strong>características irrelevantes</strong>, <strong>sobreajuste</strong> (a regularização ajuda) e <strong>subajuste</strong> (modelo simples demais). O <strong>Teorema do Almoço Grátis</strong> (<em>No Free Lunch Theorem</em>) afirma que nenhum algoritmo único é o melhor para todos os problemas — é preciso testar muitos modelos. A validação cruzada fornece estimativas de desempenho confiáveis.</p>
+<div class="formula-block">
+$$ \\text{life_satisfaction} = \\theta_{0} + \\theta_{1} \\times \\text{GDP_per_capita} $$
+</div>
+<div class="definition"><strong>Validação por Conjunto de Teste:</strong> Divida os dados em conjunto de treinamento (tipicamente 80%) e conjunto de teste (20%). A <strong>validação cruzada</strong> (k-fold) fornece estimativas de desempenho mais confiáveis ao calcular a média entre k divisões de treinamento/validação.</div>
+<div class="interactive-lab" id="lab-regression">
+<div class="lab-header"><span class="lab-badge">Laboratório</span><h4>Regressão Linear Interativa — Ajuste a reta</h4></div>
+<div class="lab-body">
+<p class="para" style="font-size:0.85rem;margin:0;">Mova os sliders para ajustar <strong>&theta;&#x2080;</strong> (intercepto) e <strong>&theta;&#x2081;</strong> (inclinação). Observe como o erro (MSE) muda. O objetivo é minimizar o MSE aproximando a reta dos pontos.</p>
+<canvas id="regressionCanvas" height="280"></canvas>
+<div class="lab-controls">
+<div class="lab-slider"><label>Intercepto &theta;&#x2080; <span id="regTheta0Val">0.00</span></label><input type="range" id="regTheta0" min="-5" max="15" value="3" step="0.1"></div>
+<div class="lab-slider"><label>Inclinação &theta;&#x2081; <span id="regTheta1Val">1.00</span></label><input type="range" id="regTheta1" min="-2" max="5" value="1" step="0.02"></div>
+<button class="lab-btn" id="regBtnAuto" title="Ajuste automático via Gradiente Descendente">&#x25B6; Auto-Ajustar</button>
+</div>
+<div class="lab-metrics">
+<div class="lab-metric"><div class="lm-label">MSE</div><div class="lm-value" id="regMSE">--</div></div>
+<div class="lab-metric"><div class="lm-label">R²</div><div class="lm-value" id="regR2">--</div></div>
+<div class="lab-metric"><div class="lm-label">Iteração GD</div><div class="lm-value" id="regIter">0</div></div>
+</div>
+</div></div>
+<div class="takeaway"><div class="takeaway-title">Pontos-Chave</div><ul>
+<li>O AM consiste em aprender a partir de dados para realizar previsões ou tomar decisões sem programação explícita</li>
+<li>Supervisionado (rotulado), não supervisionado (não rotulado), semissupervisionado e por reforço são os quatro paradigmas principais</li>
+<li>Aprendizado em lote vs. online determina como os dados são consumidos durante o treinamento</li>
+<li>Sobreajuste e subajuste constituem a tensão central — regularização e complexidade do modelo devem ser equilibradas</li>
+<li>Teorema do Almoço Grátis: nenhum modelo é universalmente superior; a experimentação é essencial</li>
+<li>A validação cruzada é o padrão-ouro para uma avaliação confiável do modelo</li>
+</ul></div>
+<div class="accordion"><button class="accordion-toggle" aria-expanded="false">Mapa Conceitual: Paradigmas de AM</button><div class="accordion-body"><div class="accordion-inner"><div class="concept-map">
+<div class="concept-node"><div class="cn-title">Supervisionado</div><div class="cn-desc">Dados rotulados, classificação e regressão</div></div>
+<div class="concept-node"><div class="cn-title">Não Supervisionado</div><div class="cn-desc">Dados não rotulados, clusterização e red. de dimensionalidade</div></div>
+<div class="concept-node"><div class="cn-title">Semissupervisionado</div><div class="cn-desc">Mistura de dados rotulados e não rotulados</div></div>
+<div class="concept-node"><div class="cn-title">Por Reforço</div><div class="cn-desc">Agente aprende via recompensas/penalidades</div></div>
+<div class="concept-node"><div class="cn-title">Aprendizado em Lote</div><div class="cn-desc">Offline, todos os dados de uma vez</div></div>
+<div class="concept-node"><div class="cn-title">Aprendizado Online</div><div class="cn-desc">Incremental, atualizações sequenciais</div></div>
+</div></div></div></div>
+<div class="accordion"><button class="accordion-toggle" aria-expanded="false">Quiz Rápido</button><div class="accordion-body"><div class="accordion-inner"><div class="quiz">
+<div><div class="quiz-q">Q1: Qual paradigma de AM utiliza dados de treinamento rotulados?</div>
+<span class="quiz-option" data-correct="true">Aprendizado supervisionado</span>
+<span class="quiz-option">Aprendizado não supervisionado</span>
+<span class="quiz-option">Aprendizado por reforço</span>
+<div class="quiz-explanation">O aprendizado supervisionado utiliza dados rotulados, em que cada exemplo de treinamento possui um valor-alvo correspondente.</div></div>
+<div><div class="quiz-q">Q2: O Teorema do Almoço Grátis implica que:</div>
+<span class="quiz-option">O aprendizado profundo sempre supera os métodos tradicionais</span>
+<span class="quiz-option" data-correct="true">Nenhum algoritmo de AM é o melhor para todos os problemas</span>
+<span class="quiz-option">Mais dados sempre melhoram o desempenho</span>
+<div class="quiz-explanation">O teorema afirma que, em média sobre todos os problemas possíveis, todos os algoritmos têm desempenho equivalente — é preciso testar múltiplas abordagens.</div></div>
+<div><div class="quiz-q">Q3: O sobreajuste ocorre quando:</div>
+<span class="quiz-option">O modelo é simples demais para os dados</span>
+<span class="quiz-option">O conjunto de treinamento é grande demais</span>
+<span class="quiz-option" data-correct="true">O modelo tem bom desempenho nos dados de treinamento, mas ruim em dados não vistos</span>
+<div class="quiz-explanation">O sobreajuste significa que o modelo aprendeu ruídos e padrões espúrios específicos do conjunto de treinamento, em vez de padrões generalizáveis.</div></div>
+</div></div></div></div>
+</div></article>
+
+<div class="chapter-divider"><span class="divider-dot"></span></div>
+
+<article class="chapter" id="ch2" data-chapter="02" data-keywords="end-to-end project RMSE MAE stratified sampling data cleaning pipeline cross-validation grid search feature engineering">
+<div class="chapter-header">
+<div class="chapter-num">Capítulo 02</div>
+<h2>Projeto de Aprendizado de Máquina de Ponta a Ponta</h2>
+<div class="chapter-meta">
+<span class="read-time">22 min</span>
+<span class="tag">#pipeline</span>
+<span class="tag">#preparação-de-dados</span>
+<span class="tag">#avaliação</span>
+</div></div>
+<div class="chapter-body">
+<p class="para">Este capítulo percorre o fluxo de trabalho completo de um projeto de AM utilizando dados de habitação da Califórnia. O pipeline começa com a <strong>definição do problema</strong>: delimitando claramente o objetivo de negócio, o tipo de solução esperada (regressão supervisionada) e selecionando uma <strong>medida de desempenho</strong>. Para regressão, o RMSE (<em>Root Mean Square Error</em> — Raiz do Erro Quadrático Médio) é o mais comum — atribui peso maior a erros grandes devido à elevação ao quadrado — enquanto o MAE (<em>Mean Absolute Error</em> — Erro Absoluto Médio) é mais robusto a outliers. A <strong>norma ℓ₁</strong> (MAE) e a <strong>norma ℓ₂</strong> (RMSE) representam duas maneiras fundamentais de medir distâncias entre vetores.</p>
+<p class="para">Após obter os dados, criar um <strong>conjunto de teste</strong> é crucial. A amostragem aleatória funciona para grandes conjuntos de dados, mas a <strong>amostragem estratificada</strong> é essencial quando o conjunto possui categorias importantes que devem ser representadas proporcionalmente. <strong>Visualização de dados</strong>: histogramas revelam distribuições, matrizes de dispersão expõem correlações e gráficos de dispersão geográficos revelam padrões espaciais. O cálculo de <strong>matrizes de correlação</strong> (r de Pearson) identifica relações lineares — mas note que as correlações capturam apenas dependências lineares. <strong>Combinações de atributos</strong> (engenharia de características) frequentemente geram características mais preditivas do que os dados brutos isoladamente.</p>
+<p class="para">A <strong>limpeza de dados</strong> trata valores ausentes por meio de imputação. O <strong>tratamento de atributos textuais e categóricos</strong> requer codificação (one-hot, ordinal). O <strong>escalonamento de características</strong> — normalização min-max ou padronização — é essencial para algoritmos baseados em gradiente. A classe <strong>Pipeline</strong> do Scikit-Learn encadeia transformações sequencialmente, prevenindo o vazamento de dados. Para a <strong>seleção de modelo</strong>, o capítulo progride da Regressão Linear para Árvore de Decisão e então para Floresta Aleatória, avaliando via validação cruzada. A <strong>Busca em Grade</strong> testa exaustivamente combinações de hiperparâmetros; a <strong>Busca Aleatorizada</strong> amostra aleatoriamente — frequentemente mais eficiente. Após selecionar o melhor modelo, a <strong>análise de importância das características</strong> revela quais variáveis impulsionam as previsões. Por fim, o modelo é avaliado no conjunto de teste e <strong>lançado, monitorado e mantido</strong>.</p>
+<div class="formula-block">
+$$ \\text{RMSE}(\\mathbf{X}, h) = \\sqrt{\\frac{1}{m}\\sum_{i=1}^{m}\\bigl(h(\\mathbf{x}^{(i)}) - y^{(i)}\\bigr)^2} $$
+$$ \\text{MAE}(\\mathbf{X}, h) = \\frac{1}{m}\\sum_{i=1}^{m}\\bigl|h(\\mathbf{x}^{(i)}) - y^{(i)}\\bigr| $$
+</div>
+<div class="definition"><strong>Norma ℓ<sub>k</sub>:</strong> \\(\\|\\mathbf{v}\\|_k = \\bigl(\\sum_{i} |v_i|^k\\bigr)^{1/k}\\). ℓ₂ é a distância euclidiana (RMSE utiliza ℓ₂ do vetor de erros); ℓ₁ é a distância de Manhattan (MAE). Valores maiores de k enfatizam componentes maiores com maior intensidade.</div>
+<div class="highlight-box"><h4>Boas Práticas de Pipeline</h4><p style="font-size:0.9rem;color:var(--ink-soft);">Sempre divida os dados antes de qualquer exploração. Use amostragem estratificada quando as distribuições importam. Ajuste os escalonadores apenas nos dados de treinamento e então transforme todos os conjuntos. Pipelines previnem o vazamento de dados ao encapsular todas as transformações. Monitore a deriva de desempenho do modelo em produção.</p></div>
+<div class="takeaway"><div class="takeaway-title">Pontos-Chave</div><ul>
+<li>Defina o problema com precisão: objetivo de negócio → tipo de tarefa de AM → métrica de desempenho</li>
+<li>O RMSE penaliza erros grandes; o MAE é robusto a outliers</li>
+<li>Crie conjuntos de teste cedo, usando amostragem estratificada para distribuições representativas</li>
+<li>Limpeza de dados, escalonamento de características e codificação devem ser aplicados de forma consistente via pipelines</li>
+<li>A validação cruzada fornece estimativas de desempenho não enviesadas; Busca em Grade/Aleatorizada ajusta os hiperparâmetros</li>
+<li>A análise de importância das características revela quais sinais impulsionam as decisões do modelo</li>
+</ul></div>
+<div class="accordion"><button class="accordion-toggle" aria-expanded="false">Quiz Rápido</button><div class="accordion-body"><div class="accordion-inner"><div class="quiz">
+<div><div class="quiz-q">Q1: Por que a amostragem estratificada é recomendada para criar o conjunto de teste?</div>
+<span class="quiz-option">É computacionalmente mais rápida</span>
+<span class="quiz-option" data-correct="true">Garante a representação proporcional de categorias importantes</span>
+<span class="quiz-option">Elimina a necessidade de um conjunto de validação</span>
+<div class="quiz-explanation">A amostragem estratificada mantém a mesma distribuição dos atributos-chave no conjunto de teste que no conjunto de dados completo.</div></div>
+<div><div class="quiz-q">Q2: O RMSE é mais sensível a outliers do que o MAE porque:</div>
+<span class="quiz-option">Utiliza a mediana em vez da média</span>
+<span class="quiz-option" data-correct="true">Eleva os erros ao quadrado, amplificando o efeito de grandes desvios</span>
+<span class="quiz-option">Penaliza todos os erros igualmente</span>
+<div class="quiz-explanation">O RMSE eleva cada erro ao quadrado, de modo que erros grandes contribuem desproporcionalmente — um único outlier pode dominar a métrica.</div></div>
+<div><div class="quiz-q">Q3: Qual é a principal vantagem dos Pipelines do Scikit-Learn?</div>
+<span class="quiz-option">Selecionam automaticamente o melhor modelo</span>
+<span class="quiz-option">Fazem o código rodar mais rápido na GPU</span>
+<span class="quiz-option" data-correct="true">Previnem o vazamento de dados e simplificam o fluxo de trabalho</span>
+<div class="quiz-explanation">Os pipelines encadeiam transformações sequencialmente e garantem que fit/transform sejam aplicados de forma consistente.</div></div>
+</div></div></div></div>
+</div></article>
+
+<div class="chapter-divider"><span class="divider-dot"></span></div>
+
+<article class="chapter" id="ch3" data-chapter="03" data-keywords="classification MNIST confusion matrix precision recall F1 ROC AUC OvA OvO multilabel multioutput">
+<div class="chapter-header">
+<div class="chapter-num">Capítulo 03</div>
+<h2>Classificação</h2>
+<div class="chapter-meta">
+<span class="read-time">20 min</span>
+<span class="tag">#classificação</span>
+<span class="tag">#métricas</span>
+<span class="tag">#MNIST</span>
+</div></div>
+<div class="chapter-body">
+<p class="para">As tarefas de classificação envolvem prever rótulos de classe discretos. O capítulo utiliza o <strong>conjunto de dados MNIST</strong> — 70.000 imagens em escala de cinza (28×28 pixels) de dígitos manuscritos de 0 a 9 — como exemplo contínuo. Começando com a <strong>classificação binária</strong> (ex.: "isto é um 5?"), um classificador SGD (<em>Stochastic Gradient Descent</em>) serve como linha de base linear simples. No entanto, a <strong>acurácia é enganosa</strong> para conjuntos de dados desbalanceados: um classificador que sempre prevê "não é 5" atinge ~90% de acurácia no MNIST, mas falha completamente na tarefa real.</p>
+<p class="para">A <strong>matriz de confusão</strong> é a base: Verdadeiros Positivos (VP), Verdadeiros Negativos (VN), Falsos Positivos (FP), Falsos Negativos (FN). <strong>Precisão</strong> = VP/(VP+FP) — que fração das previsões positivas está correta? <strong>Revocação</strong> (<em>Recall</em>) = VP/(VP+FN) — que fração dos positivos reais é detectada? O <strong>escore F₁</strong> é a média harmônica entre precisão e revocação. O <strong>dilema precisão-revocação</strong> é fundamental: aumentar o limiar de decisão aumenta a precisão, mas diminui a revocação.</p>
+<p class="para">A <strong>curva ROC</strong> plota a TPR (<em>Taxa de Verdadeiros Positivos</em>) versus a FPR (<em>Taxa de Falsos Positivos</em>). A <strong>AUC</strong> (<em>Área Sob a Curva</em>) resume a qualidade do classificador: AUC = 1,0 perfeito; AUC = 0,5 aleatório. Para <strong>classificação multiclasse</strong>: <strong>OvA</strong> treina N classificadores binários; <strong>OvO</strong> treina N×(N−1)/2 classificadores. O capítulo também aborda <strong>classificação multirrótulo</strong> e <strong>classificação multissaída</strong>. A <strong>análise de erros</strong> via visualização da matriz de confusão revela quais classes são confundidas entre si.</p>
+<div class="formula-block">
+$$ \\text{Precision} = \\frac{TP}{TP + FP} \\qquad \\text{Recall} = \\frac{TP}{TP + FN} $$
+$$ F_1 = \\frac{2}{\\frac{1}{\\text{Precision}} + \\frac{1}{\\text{Recall}}} = \\frac{TP}{TP + \\frac{FN + FP}{2}} $$
+$$ \\text{TPR} = \\frac{TP}{TP + FN} \\qquad \\text{FPR} = \\frac{FP}{FP + TN} $$
+</div>
+<div class="chart-wrap"><canvas id="rocChart" aria-label="Comparação de curvas ROC"></canvas></div>
+<div class="interactive-lab" id="lab-roc">
+<div class="lab-header"><span class="lab-badge">Laboratório</span><h4>Explorador ROC — Ajuste o limiar de decisão</h4></div>
+<div class="lab-body">
+<p class="para" style="font-size:0.85rem;margin:0;">Arraste o slider de <strong>limiar</strong> para ver como a matriz de confusão e as métricas mudam. O ponto laranja se move ao longo da curva ROC.</p>
+<canvas id="rocInteractiveCanvas" height="280"></canvas>
+<div class="lab-controls">
+<div class="lab-slider" style="max-width:100%;"><label>Limiar de Decisão <span id="rocThresholdVal">0.50</span></label><input type="range" id="rocThreshold" min="0" max="100" value="50" step="1"></div>
+</div>
+<div class="lab-metrics">
+<div class="lab-metric"><div class="lm-label">VP (True Pos)</div><div class="lm-value good" id="rocTP">--</div></div>
+<div class="lab-metric"><div class="lm-label">FP (False Pos)</div><div class="lm-value bad" id="rocFP">--</div></div>
+<div class="lab-metric"><div class="lm-label">VN (True Neg)</div><div class="lm-value good" id="rocTN">--</div></div>
+<div class="lab-metric"><div class="lm-label">FN (False Neg)</div><div class="lm-value bad" id="rocFN">--</div></div>
+<div class="lab-metric"><div class="lm-label">Precisão</div><div class="lm-value" id="rocPrec">--</div></div>
+<div class="lab-metric"><div class="lm-label">Revocação</div><div class="lm-value" id="rocRec">--</div></div>
+<div class="lab-metric"><div class="lm-label">F&#x2081;</div><div class="lm-value" id="rocF1">--</div></div>
+</div>
+</div></div>
+<div class="takeaway"><div class="takeaway-title">Pontos-Chave</div><ul>
+<li>A acurácia falha para conjuntos de dados desbalanceados — prefira precisão, revocação, F₁ e AUC</li>
+<li>A matriz de confusão decompõe os erros em falsos positivos e falsos negativos</li>
+<li>O dilema precisão-revocação é controlado pelo limiar de decisão</li>
+<li>A ROC AUC é independente do limiar e robusta ao desbalanceamento de classes</li>
+<li>OvA (N classificadores) vs. OvO (N² classificadores) para problemas multiclasse</li>
+</ul></div>
+<div class="accordion"><button class="accordion-toggle" aria-expanded="false">Quiz Rápido</button><div class="accordion-body"><div class="accordion-inner"><div class="quiz">
+<div><div class="quiz-q">Q1: Um classificador com 95% de precisão e 60% de revocação tem F₁ aproximadamente:</div>
+<span class="quiz-option">0,77</span>
+<span class="quiz-option" data-correct="true">0,74</span>
+<span class="quiz-option">0,80</span>
+<div class="quiz-explanation">F₁ = 2×(0,95×0,60)/(0,95+0,60) ≈ 0,735.</div></div>
+<div><div class="quiz-q">Q2: AUC = 0,5 indica:</div>
+<span class="quiz-option">Classificador perfeito</span>
+<span class="quiz-option" data-correct="true">Adivinhação aleatória — nenhum poder discriminativo</span>
+<span class="quiz-option">O classificador está com sobreajuste</span>
+<div class="quiz-explanation">Uma AUC de 0,5 significa que a curva ROC segue a diagonal, indicando desempenho equivalente ao acaso.</div></div>
+<div><div class="quiz-q">Q3: Para N=10 classes, quantos classificadores binários o OvO treina?</div>
+<span class="quiz-option">10</span>
+<span class="quiz-option">20</span>
+<span class="quiz-option" data-correct="true">45</span>
+<div class="quiz-explanation">O OvO treina N×(N−1)/2 classificadores. Para N=10: 10×9/2 = 45 classificadores por pares.</div></div>
+</div></div></div></div>
+</div></article>
+
+<div class="chapter-divider"><span class="divider-dot"></span></div>
+
+<article class="chapter" id="ch4" data-chapter="04" data-keywords="linear regression normal equation gradient descent batch SGD mini-batch polynomial learning curves bias variance regularization ridge lasso elastic net logistic softmax">
+<div class="chapter-header">
+<div class="chapter-num">Capítulo 04</div>
+<h2>Treinamento de Modelos</h2>
+<div class="chapter-meta">
+<span class="read-time">26 min</span>
+<span class="tag">#regressão-linear</span>
+<span class="tag">#gradiente-descendente</span>
+<span class="tag">#regularização</span>
+</div></div>
+<div class="chapter-body">
+<p class="para">Este capítulo fornece um tratamento matemático profundo do treinamento de modelos. A <strong>Regressão Linear</strong> busca parâmetros θ que minimizam a função de custo EQM. A <strong>Equação Normal</strong> fornece uma solução de forma fechada: \(\\hat{\\boldsymbol{\\theta}} = (\\mathbf{X}^T\\mathbf{X})^{-1}\\mathbf{X}^T\\mathbf{y}\). Entretanto, computar a inversa tem complexidade O(n³), onde n é o número de características, tornando-a impraticável para grandes conjuntos de características. O <strong>Gradiente Descendente</strong> oferece uma alternativa iterativa: partindo de θ aleatórios, atualiza repetidamente os parâmetros na direção da descida mais íngreme. A taxa de aprendizado η é crítica — pequena demais e a convergência é lenta; grande demais e o algoritmo diverge.</p>
+<p class="para">Três variantes: <strong>GD em Lote</strong> utiliza o conjunto de treinamento completo por passo; <strong>GD Estocástico</strong> utiliza uma única instância aleatória; <strong>GD em Minilote</strong> utiliza pequenos subconjuntos aleatórios. A <strong>Regressão Polinomial</strong> estende a regressão linear adicionando potências das características. As <strong>curvas de aprendizado</strong> plotam os erros de treinamento e validação em função do tamanho do conjunto de treinamento, revelando viés (subajuste) vs. variância (sobreajuste).</p>
+<p class="para">A <strong>regularização</strong> restringe a complexidade do modelo: <strong>Ridge</strong> adiciona penalidade ℓ₂ (encolhe os coeficientes); <strong>Lasso</strong> utiliza penalidade ℓ₁ (pode zerar coeficientes — seleção automática de características); <strong>Elastic Net</strong> combina ambas. A <strong>parada antecipada</strong> interrompe o treinamento quando o erro de validação aumenta. A <strong>Regressão Logística</strong> estima probabilidades de classe via sigmoide: \(\\hat{p} = \\sigma(\\boldsymbol{\\theta}^T\\mathbf{x})\). A <strong>Regressão Softmax</strong> generaliza para K classes.</p>
+<div class="formula-block">
+$$ \\hat{\\boldsymbol{\\theta}} = (\\mathbf{X}^T\\mathbf{X})^{-1}\\mathbf{X}^T\\mathbf{y} $$
+$$ \\boldsymbol{\\theta}^{\\text{(next)}} = \\boldsymbol{\\theta} - \\eta \\nabla_{\\boldsymbol{\\theta}} J(\\boldsymbol{\\theta}) $$
+$$ \\sigma(t) = \\frac{1}{1 + e^{-t}} \\qquad \\hat{p}_k = \\frac{\\exp(\\boldsymbol{\\theta}_k^T\\mathbf{x})}{\\sum_{j=1}^{K}\\exp(\\boldsymbol{\\theta}_j^T\\mathbf{x})} $$
+</div>
+<div class="chart-wrap"><canvas id="biasVarianceChart" aria-label="Dilema viés-variância"></canvas></div>
+<div class="interactive-lab" id="lab-gd">
+<div class="lab-header"><span class="lab-badge">Laboratório</span><h4>Gradiente Descendente — Visualize a descida ao mínimo</h4></div>
+<div class="lab-body">
+<p class="para" style="font-size:0.85rem;margin:0;">A curva azul é a função de custo J(&theta;). O ponto vermelho é a posição atual. Ajuste a <strong>taxa de aprendizado &eta;</strong> e observe como isso afeta a convergência.</p>
+<canvas id="gdCanvas" height="280"></canvas>
+<div class="lab-controls">
+<div class="lab-slider" style="max-width:280px;"><label>Taxa de Aprendizado &eta; <span id="gdEtaVal">0.15</span></label><input type="range" id="gdEta" min="1" max="50" value="15" step="1"></div>
+<div class="lab-slider" style="max-width:280px;"><label>&theta; inicial <span id="gdThetaVal">4.00</span></label><input type="range" id="gdTheta0" min="-5" max="5" value="4" step="0.1"></div>
+<button class="lab-btn active" id="gdBtnStep">&#x25B6; Passo</button>
+<button class="lab-btn" id="gdBtnAuto">&#x23F5; Auto</button>
+<button class="lab-btn" id="gdBtnReset">&#x21BA; Reset</button>
+</div>
+<div class="lab-metrics">
+<div class="lab-metric"><div class="lm-label">Iteração</div><div class="lm-value" id="gdIter">0</div></div>
+<div class="lab-metric"><div class="lm-label">&theta; atual</div><div class="lm-value" id="gdThetaDisplay">4.00</div></div>
+<div class="lab-metric"><div class="lm-label">J(&theta;)</div><div class="lm-value" id="gdCost">--</div></div>
+<div class="lab-metric"><div class="lm-label">Gradiente</div><div class="lm-value" id="gdGrad">--</div></div>
+</div>
+</div></div>
+<div class="takeaway"><div class="takeaway-title">Pontos-Chave</div><ul>
+<li>A Equação Normal é O(n³); o Gradiente Descendente escala melhor para muitas características</li>
+<li>Taxa de aprendizado η: ajuste com cuidado — use esquemas de redução da taxa para melhor convergência</li>
+<li>GD em Lote converge suavemente; SGD é ruidoso, mas escapa de mínimos locais; Minilote equilibra ambos</li>
+<li>A regressão polinomial ajusta dados não lineares adicionando potências das características</li>
+<li>Curvas de aprendizado diagnosticam viés (subajuste) vs. variância (sobreajuste)</li>
+<li>Ridge (ℓ₂), Lasso (ℓ₁) e Elastic Net previnem o sobreajuste via encolhimento dos parâmetros</li>
+<li>A Regressão Logística produz probabilidades calibradas via sigmoide; Softmax trata o caso multiclasse</li>
+</ul></div>
+<div class="accordion"><button class="accordion-toggle" aria-expanded="false">Quiz Rápido</button><div class="accordion-body"><div class="accordion-inner"><div class="quiz">
+<div><div class="quiz-q">Q1: Por que escolher o Gradiente Descendente em vez da Equação Normal?</div>
+<span class="quiz-option">O GD é sempre mais preciso</span>
+<span class="quiz-option" data-correct="true">O GD escala melhor quando o número de características é grande (n > 10⁴)</span>
+<span class="quiz-option">O GD não requer uma taxa de aprendizado</span>
+<div class="quiz-explanation">A Equação Normal requer inversão de matriz O(n³); o GD é O(iterações × m × n).</div></div>
+<div><div class="quiz-q">Q2: O Lasso pode realizar seleção de características porque:</div>
+<span class="quiz-option">Utiliza uma penalidade quadrática</span>
+<span class="quiz-option" data-correct="true">A penalidade ℓ₁ pode zerar exatamente os coeficientes</span>
+<span class="quiz-option">Remove automaticamente características correlacionadas</span>
+<div class="quiz-explanation">ℓ₁ cria soluções esparsas — a região de restrição em losango toca os eixos, permitindo coeficientes nulos.</div></div>
+<div><div class="quiz-q">Q3: O intervalo de saída da função sigmoide é:</div>
+<span class="quiz-option">[-1, +1]</span>
+<span class="quiz-option">[-∞, +∞]</span>
+<span class="quiz-option" data-correct="true">(0, 1)</span>
+<div class="quiz-explanation">σ(t) = 1/(1+e⁻ᵗ). Quando t→−∞, σ→0; quando t→+∞, σ→1. A saída está estritamente entre 0 e 1.</div></div>
+</div></div></div></div>
+</div></article>
+
+<div class="chapter-divider"><span class="divider-dot"></span></div>
+
+<article class="chapter" id="ch5" data-chapter="05" data-keywords="SVM support vector margin kernel trick polynomial RBF SVR soft margin hinge loss dual">
+<div class="chapter-header">
+<div class="chapter-num">Capítulo 05</div>
+<h2>Máquinas de Vetores de Suporte</h2>
+<div class="chapter-meta">
+<span class="read-time">20 min</span>
+<span class="tag">#svm</span>
+<span class="tag">#kernel</span>
+<span class="tag">#margem</span>
+</div></div>
+<div class="chapter-body">
+<p class="para">As Máquinas de Vetores de Suporte (SVMs) estão entre os classificadores mais elegantes matematicamente. Uma <strong>SVM linear</strong> encontra o hiperplano que maximiza a margem entre as classes — a distância da fronteira de decisão até as instâncias de treinamento mais próximas (vetores de suporte). Este é um problema de otimização convexa, que garante um ótimo global. A <strong>margem rígida</strong> pressupõe separabilidade perfeita; a <strong>margem suave</strong> relaxa essa exigência permitindo violações, controladas por C. Valores pequenos de C permitem mais violações de margem (margem mais larga); valores grandes de C impõem uma separação mais estrita (risco de sobreajuste).</p>
+<p class="para">O verdadeiro poder reside no <strong>truque do kernel</strong>: substituir produtos escalares por funções de kernel permite fronteiras de decisão não lineares sem mapas explícitos de características. <strong>Kernels polinomiais</strong>: \(K(\\mathbf{a}, \\mathbf{b}) = (\\gamma\\mathbf{a}^T\\mathbf{b} + r)^d\). <strong>RBF Gaussiano</strong>: \(K(\\mathbf{a}, \\mathbf{b}) = \\exp(-\\gamma\\|\\mathbf{a} - \\mathbf{b}\\|^2)\) — γ controla o raio de influência. As SVMs também realizam <strong>regressão (SVR)</strong> ajustando um tubo ε-insensível. A <strong>formulação dual</strong> revela que a solução depende apenas dos vetores de suporte. O treinamento escala entre O(m²) e O(m³).</p>
+<div class="formula-block">
+$$ \\min_{\\mathbf{w}, b, \\boldsymbol{\\zeta}} \\frac{1}{2}\\|\\mathbf{w}\\|^2 + C\\sum_{i=1}^{m}\\zeta_{i} \\quad \\text{s.t. } y^{(i)}(\\mathbf{w}^T\\mathbf{x}^{(i)} + b) \\ge 1 - \\zeta_{i},\\ \\zeta_{i} \\ge 0 $$
+$$ K_{\\text{RBF}}(\\mathbf{a}, \\mathbf{b}) = \\exp\\!\\bigl(-\\gamma \\|\\mathbf{a} - \\mathbf{b}\\|^2\\bigr) $$
+</div>
+<div class="definition"><strong>Vetores de Suporte:</strong> As instâncias de treinamento que se situam exatamente sobre a fronteira da margem ou dentro dela. Somente essas instâncias determinam a fronteira de decisão da SVM — todas as demais instâncias poderiam ser removidas sem alterar o modelo.</div>
+<div class="takeaway"><div class="takeaway-title">Pontos-Chave</div><ul>
+<li>As SVMs maximizam a margem entre classes, levando a uma boa generalização</li>
+<li>O parâmetro C equilibra a largura da margem vs. as violações de classificação</li>
+<li>O truque do kernel possibilita a classificação não linear sem mapeamento explícito de características</li>
+<li>O kernel RBF (Gaussiano) é o mais popular — γ controla a complexidade do modelo</li>
+<li>A SVR realiza regressão ajustando um tubo ε-insensível</li>
+<li>As SVMs produzem soluções esparsas; apenas os vetores de suporte importam para a previsão</li>
+<li>A complexidade computacional O(m²~m³) limita a escalabilidade para conjuntos de dados muito grandes</li>
+</ul></div>
+<div class="accordion"><button class="accordion-toggle" aria-expanded="false">Quiz Rápido</button><div class="accordion-body"><div class="accordion-inner"><div class="quiz">
+<div><div class="quiz-q">Q1: Aumentar C em uma SVM de margem suave:</div>
+<span class="quiz-option" data-correct="true">Reduz a regularização, podendo causar sobreajuste</span>
+<span class="quiz-option">Aumenta a largura da margem</span>
+<span class="quiz-option">Torna o modelo mais simples e robusto</span>
+<div class="quiz-explanation">Um C grande penaliza fortemente as violações de margem, levando a uma margem mais estreita — menos regularização, maior risco de sobreajuste.</div></div>
+<div><div class="quiz-q">Q2: O truque do kernel permite que as SVMs:</div>
+<span class="quiz-option">Treinem mais rápido reduzindo as características</span>
+<span class="quiz-option" data-correct="true">Encontrem fronteiras não lineares sem computar explicitamente mapas de características de alta dimensão</span>
+<span class="quiz-option">Selecionem automaticamente o kernel ótimo</span>
+<div class="quiz-explanation">Os kernels computam produtos escalares em um espaço de alta dimensionalidade implicitamente, evitando o custo computacional da transformação explícita.</div></div>
+<div><div class="quiz-q">Q3: O que faz as SVMs produzirem soluções esparsas?</div>
+<span class="quiz-option">Regularização ℓ₁ em todos os parâmetros</span>
+<span class="quiz-option" data-correct="true">Apenas os vetores de suporte (um subconjunto dos dados de treinamento) definem a fronteira de decisão</span>
+<span class="quiz-option">Elas podam características durante o treinamento</span>
+<div class="quiz-explanation">A solução dual revela que apenas instâncias sobre ou dentro da margem possuem coeficientes não nulos.</div></div>
+</div></div></div></div>
+</div></article>
+
+<div class="chapter-divider"><span class="divider-dot"></span></div>
+
+<article class="chapter" id="ch6" data-chapter="06" data-keywords="decision tree CART Gini impurity entropy information gain regression tree pruning instability">
+<div class="chapter-header">
+<div class="chapter-num">Capítulo 06</div>
+<h2>Árvores de Decisão</h2>
+<div class="chapter-meta">
+<span class="read-time">16 min</span>
+<span class="tag">#árvore-de-decisão</span>
+<span class="tag">#CART</span>
+<span class="tag">#entropia</span>
+</div></div>
+<div class="chapter-body">
+<p class="para">As Árvores de Decisão são modelos versáteis e interpretáveis que realizam previsões percorrendo uma série de decisões do tipo se-então-senão. O <strong>algoritmo CART</strong> constrói árvores binárias dividindo recursivamente o conjunto de treinamento. Em cada nó, ele busca o par característica-limiar que produz os subconjuntos <strong>mais puros</strong>. A pureza é medida pela <strong>impureza de Gini</strong>: \(G_i = 1 - \\sum_{k} p_{i,k}^2\) (mais rápida de computar) ou pela <strong>entropia</strong>: \(H_i = -\\sum_{k} p_{i,k}\\log_{2}(p_{i,k})\) (da teoria da informação).</p>
+<p class="para">As <strong>árvores de regressão</strong> dividem para minimizar o EQM dentro de cada nó. Sem restrições, as árvores podem sofrer sobreajuste perfeitamente. A <strong>regularização</strong> é essencial: <strong>max_depth</strong>, <strong>min_samples_split</strong>, <strong>min_samples_leaf</strong>, <strong>max_leaf_nodes</strong>, <strong>min_impurity_decrease</strong>. A complexidade computacional é O(n × m log₂ m) para o treinamento. As Árvores de Decisão possuem uma fraqueza crítica: <strong>instabilidade</strong> — pequenas alterações nos dados podem produzir árvores dramaticamente diferentes. Essa sensibilidade as torna excelentes candidatas para métodos de ensemble.</p>
+<div class="formula-block">
+$$ G_i = 1 - \\sum_{k=1}^{K} p_{i,k}^2 \\qquad H_i = -\\sum_{\\substack{k=1\\ p_{i,k}>0}}^{K} p_{i,k} \\log_{2}(p_{i,k}) $$
+$$ J(k, t_k) = \\frac{m_{\\text{left}}}{m}G_{\\text{left}} + \\frac{m_{\\text{right}}}{m}G_{\\text{right}} $$
+</div>
+<div class="definition"><strong>Ganho de Informação:</strong> A redução da impureza obtida por uma divisão. GI = impureza do nó pai − média ponderada das impurezas dos nós filhos. O CART maximiza gulhosamente o GI em cada nó — uma abordagem descendente e gulosa que não garante a árvore globalmente ótima.</div>
+<div class="takeaway"><div class="takeaway-title">Pontos-Chave</div><ul>
+<li>O CART constrói árvores binárias maximizando gulhosamente o ganho de informação em cada divisão</li>
+<li>A impureza de Gini e a entropia medem a pureza do nó; Gini é computacionalmente mais barata</li>
+<li>As árvores de regressão minimizam o EQM em vez da impureza</li>
+<li>Sem regularização, as árvores sofrem sobreajuste perfeitamente — poda/restrições são obrigatórias</li>
+<li>Complexidade de treinamento O(n × m log₂ m); as previsões são O(log₂ m) — muito rápidas</li>
+<li>As árvores são inerentemente instáveis: pequenas alterações nos dados produzem estruturas muito diferentes</li>
+</ul></div>
+<div class="accordion"><button class="accordion-toggle" aria-expanded="false">Quiz Rápido</button><div class="accordion-body"><div class="accordion-inner"><div class="quiz">
+<div><div class="quiz-q">Q1: A impureza de Gini de um nó com proporções iguais de duas classes:</div>
+<span class="quiz-option">0</span>
+<span class="quiz-option" data-correct="true">0,5</span>
+<span class="quiz-option">1,0</span>
+<div class="quiz-explanation">G = 1 − (0,5² + 0,5²) = 0,5. Impureza máxima para classificação binária.</div></div>
+<div><div class="quiz-q">Q2: Por que as árvores de decisão são consideradas "instáveis"?</div>
+<span class="quiz-option">Exigem ajuste extensivo de hiperparâmetros</span>
+<span class="quiz-option" data-correct="true">Pequenas alterações nos dados de treinamento podem produzir estruturas de árvore completamente diferentes</span>
+<span class="quiz-option">São computacionalmente caras</span>
+<div class="quiz-explanation">A abordagem gulosa descendente significa que pequenas perturbações nos dados podem se propagar em cascata pela árvore, alterando divisões em todos os níveis.</div></div>
+<div><div class="quiz-q">Q3: min_samples_leaf=5 significa:</div>
+<span class="quiz-option">A árvore pode ter no máximo 5 folhas</span>
+<span class="quiz-option" data-correct="true">Cada nó folha deve conter pelo menos 5 instâncias de treinamento</span>
+<span class="quiz-option">Cada divisão requer pelo menos 5 características</span>
+<div class="quiz-explanation">min_samples_leaf garante que as folhas tenham um número mínimo de amostras, prevenindo folhas minúsculas com sobreajuste.</div></div>
+</div></div></div></div>
+</div></article>
+
+<div class="chapter-divider"><span class="divider-dot"></span></div>
+
+<article class="chapter" id="ch7" data-chapter="07" data-keywords="ensemble voting bagging pasting random forest extra-trees boosting AdaBoost gradient boosting stacking feature importance">
+<div class="chapter-header">
+<div class="chapter-num">Capítulo 07</div>
+<h2>Aprendizado por Ensemble e Florestas Aleatórias</h2>
+<div class="chapter-meta">
+<span class="read-time">20 min</span>
+<span class="tag">#ensemble</span>
+<span class="tag">#floresta-aleatória</span>
+<span class="tag">#boosting</span>
+</div></div>
+<div class="chapter-body">
+<p class="para">Os métodos de ensemble combinam múltiplos modelos para produzir um preditor mais forte. <strong>Classificadores por votação</strong>: votação rígida adota a classe majoritária; votação suave calcula a média das probabilidades previstas. O <strong>Bagging</strong> (agregação bootstrap) treina preditores em diferentes amostras bootstrap (amostragem com reposição). O <strong>Pasting</strong> utiliza amostragem sem reposição. A diversidade entre os preditores é crucial.</p>
+<p class="para">As <strong>Florestas Aleatórias</strong> estendem o bagging amostrando também características aleatoriamente em cada divisão — buscando entre um subconjunto aleatório de ~√n (classificação) ou n/3 (regressão). Isso injeta mais diversidade e melhora a generalização. As <strong>Extra-Trees</strong> utilizam limiares aleatórios para cada característica candidata. As Florestas Aleatórias fornecem <strong>importância das características</strong> embutida, calculando a média da redução de impureza em todas as árvores.</p>
+<p class="para">O <strong>Boosting</strong> treina preditores sequencialmente, cada um corrigindo seu predecessor. O <strong>AdaBoost</strong> ajusta os pesos das instâncias: instâncias classificadas incorretamente recebem pesos maiores. O <strong>Gradient Boosting</strong> ajusta cada novo preditor aos erros residuais do ensemble anterior — essencialmente gradiente descendente no espaço de funções. O <strong>XGBoost</strong> adiciona regularização e computação otimizada. O <strong>Stacking</strong> treina um "combinador" (meta-aprendiz) sobre as saídas dos preditores base, aprendendo pesos de combinação ótimos.</p>
+<div class="formula-block">
+$$ \\text{RF prediction: } \\hat{y} = \\frac{1}{B}\\sum_{b=1}^{B} f_b(\\mathbf{x}) \\quad \\text{(regression average over } B \\text{ trees)} $$
+$$ \\text{AdaBoost weight: } \\alpha_{t} = \\frac{1}{2}\\ln\\!\\left(\\frac{1 - \\epsilon_{t}}{\\epsilon_{t}}\\right) $$
+</div>
+<div class="takeaway"><div class="takeaway-title">Pontos-Chave</div><ul>
+<li>Os ensembles reduzem a variância (bagging), o viés (boosting) ou ambos (stacking)</li>
+<li>O Bagging treina modelos em paralelo em amostras bootstrap; o Pasting amostra sem reposição</li>
+<li>Florestas Aleatórias = Bagging + seleção aleatória de características em cada divisão</li>
+<li>As Extra-Trees utilizam limiares aleatórios para diversidade ainda maior</li>
+<li>O AdaBoost repondera instâncias; o Gradient Boosting ajusta os resíduos</li>
+<li>O Stacking utiliza um meta-aprendiz para combinar otimamente as saídas dos modelos base</li>
+<li>As Florestas Aleatórias fornecem escores interpretáveis de importância das características</li>
+</ul></div>
+<div class="accordion"><button class="accordion-toggle" aria-expanded="false">Quiz Rápido</button><div class="accordion-body"><div class="accordion-inner"><div class="quiz">
+<div><div class="quiz-q">Q1: Diferença fundamental entre Bagging e Pasting:</div>
+<span class="quiz-option">O Bagging utiliza algoritmos diferentes</span>
+<span class="quiz-option" data-correct="true">O Bagging amostra com reposição; o Pasting sem reposição</span>
+<span class="quiz-option">O Bagging funciona apenas para classificação</span>
+<div class="quiz-explanation">O Bagging utiliza amostragem bootstrap (com reposição), o que significa que uma instância pode aparecer múltiplas vezes.</div></div>
+<div><div class="quiz-q">Q2: Como o AdaBoost difere do Gradient Boosting?</div>
+<span class="quiz-option">O AdaBoost é mais rápido, porém menos preciso</span>
+<span class="quiz-option" data-correct="true">O AdaBoost ajusta os pesos das instâncias; o Gradient Boosting ajusta os erros residuais</span>
+<span class="quiz-option">São algoritmos idênticos</span>
+<div class="quiz-explanation">O AdaBoost repondera as instâncias de treinamento; o Gradient Boosting treina cada novo preditor sobre os erros residuais.</div></div>
+<div><div class="quiz-q">Q3: A importância das características na Floresta Aleatória é computada por:</div>
+<span class="quiz-option">Contagem das aparições das características nas divisões</span>
+<span class="quiz-option" data-correct="true">Média da redução de impureza contribuída por cada característica em todas as árvores</span>
+<span class="quiz-option">Magnitude dos coeficientes do modelo linear</span>
+<div class="quiz-explanation">A FA mede a importância como a média ponderada da diminuição da impureza do nó alcançada pelas divisões naquela característica.</div></div>
+</div></div></div></div>
+</div></article>
+
+<div class="chapter-divider"><span class="divider-dot"></span></div>
+
+<article class="chapter" id="ch8" data-chapter="08" data-keywords="dimensionality reduction curse of dimensionality PCA principal component kernel PCA LLE t-SNE manifold learning explained variance">
+<div class="chapter-header">
+<div class="chapter-num">Capítulo 08</div>
+<h2>Redução de Dimensionalidade</h2>
+<div class="chapter-meta">
+<span class="read-time">18 min</span>
+<span class="tag">#red-de-dim</span>
+<span class="tag">#PCA</span>
+<span class="tag">#variedade</span>
+</div></div>
+<div class="chapter-body">
+<p class="para">A <strong>maldição da dimensionalidade</strong>: à medida que as dimensões aumentam, os pontos de dados se afastam uns dos outros, tornando os métodos baseados em distância não confiáveis. A <strong>redução de dimensionalidade</strong> resolve isso projetando os dados em subespaços de menor dimensão. Duas abordagens: <strong>projeção</strong> (linear) e <strong>aprendizado de variedades</strong> (não linear).</p>
+<p class="para">A <strong>Análise de Componentes Principais (PCA)</strong> identifica o hiperplano mais próximo dos dados encontrando os autovetores da matriz de covariância. O primeiro CP captura a variância máxima; os CPs subsequentes são ortogonais, capturando variância decrescente. A <strong>razão de variância explicada</strong> orienta a escolha da dimensão. Para grandes conjuntos de dados: <strong>PCA Incremental</strong> (minilotes) e <strong>PCA Aleatorizada</strong> (estocástica). O <strong>Kernel PCA</strong> estende-se a variedades não lineares via truque do kernel.</p>
+<p class="para">O <strong>Locally Linear Embedding (LLE)</strong> preserva relações locais — cada instância reconstruída a partir de vizinhos. O <strong>t-SNE</strong> é particularmente eficaz para visualização: converte distâncias euclidianas de alta dimensão em probabilidades condicionais, minimizando a divergência KL. O t-SNE se destaca em revelar agrupamentos, mas não preserva a estrutura global. Outros métodos: MDS, Isomap, LDA (supervisionado).</p>
+<div class="formula-block">
+$$ \\text{PCA: } \\mathbf{X}_{\\text{proj}} = \\mathbf{X}\\mathbf{W}_{d} \\quad \\text{where } \\mathbf{W}_{d} \\text{ contains top } d \\text{ eigenvectors of } \\mathbf{X}^T\\mathbf{X} $$
+$$ \\text{Razão de Variância Explicada}_i = \\frac{\\lambda_{i}}{\\sum_{j=1}^{n}\\lambda_{j}} $$
+</div>
+<div class="chart-wrap"><canvas id="pcaChart" aria-label="Razão de variância explicada pela PCA"></canvas></div>
+<div class="takeaway"><div class="takeaway-title">Pontos-Chave</div><ul>
+<li>A maldição da dimensionalidade: espaços esparsos de alta dimensão degradam os métodos baseados em distância</li>
+<li>A PCA encontra direções ortogonais de variância máxima; os autovalores orientam a escolha da dimensão</li>
+<li>O Kernel PCA lida com variedades não lineares via truque do kernel</li>
+<li>A PCA Incremental/Aleatorizada escala eficientemente para grandes conjuntos de dados</li>
+<li>O LLE preserva relações lineares locais entre vizinhanças</li>
+<li>O t-SNE se destaca na visualização, mas perde informação de distância global</li>
+<li>A redução de dimensionalidade pode acelerar o treinamento e reduzir o sobreajuste</li>
+</ul></div>
+<div class="accordion"><button class="accordion-toggle" aria-expanded="false">Quiz Rápido</button><div class="accordion-body"><div class="accordion-inner"><div class="quiz">
+<div><div class="quiz-q">Q1: O primeiro componente principal corresponde a:</div>
+<span class="quiz-option">Direção de variância mínima</span>
+<span class="quiz-option" data-correct="true">O autovetor com o maior autovalor da matriz de covariância</span>
+<span class="quiz-option">A média da distribuição dos dados</span>
+<div class="quiz-explanation">O CP1 captura a variância máxima, correspondendo ao maior autovalor.</div></div>
+<div><div class="quiz-q">Q2: Uma limitação fundamental do t-SNE:</div>
+<span class="quiz-option">Não consegue lidar com mais de 10.000 pontos</span>
+<span class="quiz-option" data-correct="true">As distâncias entre agrupamentos não são significativas; apenas a estrutura local é preservada</span>
+<span class="quiz-option">Funciona apenas para classificação</span>
+<div class="quiz-explanation">O t-SNE otimiza a preservação de vizinhanças locais; distâncias globais e tamanhos de agrupamentos não são significativos.</div></div>
+<div><div class="quiz-q">Q3: Como o Kernel PCA difere do PCA padrão?</div>
+<span class="quiz-option">Utiliza menos componentes</span>
+<span class="quiz-option" data-correct="true">Aplica o truque do kernel para projeções não lineares no espaço de características de alta dimensão</span>
+<span class="quiz-option">É sempre mais rápido que o PCA padrão</span>
+<div class="quiz-explanation">O Kernel PCA mapeia implicitamente os dados para um espaço de alta dimensão onde o PCA linear é executado — equivalente a um PCA não linear.</div></div>
+</div></div></div></div>
+</div></article>
+
+<div class="chapter-divider"><span class="divider-dot"></span></div>
+
+<article class="chapter" id="ch9" data-chapter="09" data-keywords="TensorFlow computational graph session constant variable placeholder autodiff optimizer TensorBoard name scope linear regression">
+<div class="chapter-header">
+<div class="chapter-num">Capítulo 09</div>
+<h2>Começando com TensorFlow</h2>
+<div class="chapter-meta">
+<span class="read-time">16 min</span>
+<span class="tag">#tensorflow</span>
+<span class="tag">#grafo-computacional</span>
+<span class="tag">#autodiff</span>
+</div></div>
+<div class="chapter-body">
+<p class="para">O TensorFlow representa computações como <strong>grafos computacionais</strong> — DAGs onde os nós são operações e as arestas são tensores. O grafo é definido primeiro e então executado dentro de uma <strong>sessão</strong> que aloca as operações aos dispositivos. Uma <strong>constante</strong> é imutável; uma <strong>variável</strong> armazena estado mutável (parâmetros); um <strong>placeholder</strong> aceita dados externos no momento da execução.</p>
+<p class="para">O recurso matador do TensorFlow é a <strong>diferenciação automática (autodiff)</strong>: dado um grafo computacional e uma saída escalar, ele computa automaticamente os gradientes via autodiff em modo reverso (retropropagação). Isso elimina a derivação manual de gradientes. O capítulo demonstra a <strong>Regressão Linear no TF</strong>: defina variáveis para θ, construa o grafo (previsão = X·θ, perda = EQM) e então utilize um <strong>otimizador</strong>. O <strong>TensorBoard</strong> visualiza o grafo, as métricas de treinamento e os embeddings. Os <strong>name scopes</strong> organizam o grafo; o <strong>compartilhamento de variáveis</strong> permite o reuso de parâmetros. O capítulo também aborda salvar/restaurar com objetos Saver.</p>
+<div class="code-snip">import tensorflow as tf
+
+X = tf.placeholder(tf.float32, shape=(None, n_features), name="X")
+y = tf.placeholder(tf.float32, shape=(None, 1), name="y")
+theta = tf.Variable(tf.random_uniform([n_features, 1], -1.0, 1.0), name="theta")
+y_pred = tf.matmul(X, theta, name="predictions")
+mse = tf.reduce_mean(tf.square(y_pred - y), name="mse")
+
+optimizer = tf.train.GradientDescentOptimizer(learning_rate=0.01)
+training_op = optimizer.minimize(mse)
+
+with tf.Session() as sess:
+    sess.run(tf.global_variables_initializer())
+    for epoch in range(n_epochs):
+        sess.run(training_op, feed_dict={X: X_batch, y: y_batch})</div>
+<div class="takeaway"><div class="takeaway-title">Pontos-Chave</div><ul>
+<li>O TensorFlow separa a definição do grafo computacional da sua execução</li>
+<li>Constantes (imutáveis), Variáveis (parâmetros treináveis), Placeholders (dados de entrada)</li>
+<li>A diferenciação automática (autodiff) elimina o cálculo manual de gradientes</li>
+<li>Otimizadores (SGD, Adam, RMSProp) utilizam autodiff para atualizar os parâmetros do modelo</li>
+<li>O TensorBoard visualiza a estrutura do grafo, as métricas de treinamento e os embeddings</li>
+<li>Os name scopes organizam o grafo; os variable scopes permitem o compartilhamento de parâmetros</li>
+<li>Saver/checkpoints persistem e restauram modelos treinados</li>
+</ul></div>
+<div class="accordion"><button class="accordion-toggle" aria-expanded="false">Quiz Rápido</button><div class="accordion-body"><div class="accordion-inner"><div class="quiz">
+<div><div class="quiz-q">Q1: No grafo computacional do TF, o que acontece durante a execução de uma sessão?</div>
+<span class="quiz-option" data-correct="true">O grafo é avaliado e as operações são alocadas aos dispositivos</span>
+<span class="quiz-option">A estrutura do grafo é modificada</span>
+<span class="quiz-option">Os gradientes são calculados manualmente</span>
+<div class="quiz-explanation">Uma sessão recebe o grafo pré-definido e o executa, alocando as operações à CPU/GPU.</div></div>
+<div><div class="quiz-q">Q2: Principal vantagem da autodiff:</div>
+<span class="quiz-option">Treinamento mais rápido ao pular os gradientes</span>
+<span class="quiz-option" data-correct="true">Calcula automaticamente os gradientes para qualquer computação diferenciável</span>
+<span class="quiz-option">Reduz o uso de memória</span>
+<div class="quiz-explanation">A autodiff utiliza a regra da cadeia através do grafo para computar gradientes exatos automaticamente.</div></div>
+<div><div class="quiz-q">Q3: O TensorBoard é usado principalmente para:</div>
+<span class="quiz-option">Treinar modelos mais rapidamente</span>
+<span class="quiz-option" data-correct="true">Visualizar o grafo, as métricas e o comportamento do modelo</span>
+<span class="quiz-option">Ajustar hiperparâmetros automaticamente</span>
+<div class="quiz-explanation">O TensorBoard fornece painéis interativos para visualização do grafo, curvas de perda, histogramas e projeções de embeddings.</div></div>
+</div></div></div></div>
+</div></article>
+
+<div class="chapter-divider"><span class="divider-dot"></span></div>
+
+<article class="chapter" id="ch10" data-chapter="10" data-keywords="artificial neural network perceptron MLP backpropagation activation sigmoid tanh ReLU DNN deep learning">
+<div class="chapter-header">
+<div class="chapter-num">Capítulo 10</div>
+<h2>Introdução às Redes Neurais Artificiais</h2>
+<div class="chapter-meta">
+<span class="read-time">20 min</span>
+<span class="tag">#rna</span>
+<span class="tag">#retropropagação</span>
+<span class="tag">#ativação</span>
+</div></div>
+<div class="chapter-body">
+<p class="para">Inspiradas nos neurônios biológicos, as <strong>Redes Neurais Artificiais (RNAs)</strong> são a base do aprendizado profundo. O <strong>Perceptron</strong> (Rosenblatt, 1957) é a RNA mais simples: uma única camada de unidades lógicas de limiar. Ele aprende reforçando os pesos para previsões corretas — mas só consegue classificar padrões linearmente separáveis (falhando no XOR). Essa limitação foi superada ao empilhar camadas em um <strong>Perceptron Multicamadas (MLP)</strong>.</p>
+<p class="para">Um MLP consiste em uma camada de entrada, camadas ocultas e uma camada de saída. A <strong>retropropagação</strong> (Rumelhart, Hinton, Williams, 1986) calcula os gradientes aplicando a regra da cadeia de trás para frente através da rede. Principais <strong>funções de ativação</strong>: <strong>sigmoide</strong> (satura — gradientes evanescentes), <strong>tanh</strong> (centrada em zero, ainda satura), <strong>ReLU</strong> (não saturante, rápida, mas com problema de "morte da ReLU"). A ReLU e suas variantes (Leaky ReLU, ELU) tornaram-se o padrão para camadas ocultas.</p>
+<p class="para">Treinar MLPs com a API de alto nível do TensorFlow simplifica o processo. Principais decisões arquiteturais: <strong>número de camadas ocultas</strong> (mais camadas capturam características hierárquicas), <strong>neurônios por camada</strong> (mais larga = mais capacidade, risco de sobreajuste) e <strong>funções de ativação</strong> (ReLU para ocultas, sigmoide/softmax para saída). O teorema da aproximação universal garante que um MLP com uma camada oculta pode aproximar qualquer função contínua — mas a profundidade permite representações mais eficientes.</p>
+<div class="formula-block">
+$$ \text{Perceptron: } \hat{y} = \begin{cases}
+1 & \text{se } \mathbf{w}^T\mathbf{x} + b \ge 0 \\
+0 & \text{caso contrário}
+\end{cases} $$
+$$ \\text{MLP hidden layer: } \\mathbf{h} = \\phi(\\mathbf{W}_{h}\\mathbf{x} + \\mathbf{b}_{h}) \\qquad \\text{output: } \\hat{\\mathbf{y}} = \\phi_{o}(\\mathbf{W}_{o}\\mathbf{h} + \\mathbf{b}_{o}) $$
+</div>
+<div class="takeaway"><div class="takeaway-title">Pontos-Chave</div><ul>
+<li>O Perceptron só consegue separar dados linearmente separáveis (falha no XOR)</li>
+<li>O MLP com camadas ocultas supera isso por meio de funções de ativação não lineares</li>
+<li>Retropropagação = regra da cadeia aplicada através da rede para calcular gradientes</li>
+<li>A ReLU é a ativação oculta padrão — rápida, não saturante, mas pode "morrer"</li>
+<li>Sigmoide/tanh saturam → gradientes evanescentes em redes profundas</li>
+<li>Teorema da aproximação universal: uma camada oculta é suficiente (em teoria)</li>
+<li>A profundidade permite o aprendizado hierárquico de características e eficiência de parâmetros</li>
+</ul></div>
+<div class="accordion"><button class="accordion-toggle" aria-expanded="false">Quiz Rápido</button><div class="accordion-body"><div class="accordion-inner"><div class="quiz">
+<div><div class="quiz-q">Q1: Por que um único Perceptron não consegue resolver o XOR?</div>
+<span class="quiz-option">O XOR requer mais de duas entradas</span>
+<span class="quiz-option" data-correct="true">O XOR não é linearmente separável</span>
+<span class="quiz-option">A regra de aprendizado do Perceptron é muito lenta</span>
+<div class="quiz-explanation">A tabela-verdade do XOR mostra que nenhuma fronteira linear única pode separar os quatro pontos. Um MLP é necessário.</div></div>
+<div><div class="quiz-q">Q2: O problema da "morte da ReLU":</div>
+<span class="quiz-option">As saídas da ReLU são sempre muito grandes</span>
+<span class="quiz-option" data-correct="true">Neurônios que emitem apenas zero param de aprender (gradiente zero para entradas negativas)</span>
+<span class="quiz-option">A ReLU causa overflow numérico</span>
+<div class="quiz-explanation">Quando a soma ponderada de uma ReLU é sempre negativa, ela emite zero e recebe gradiente zero — efetivamente "morrendo".</div></div>
+<div><div class="quiz-q">Q3: A retropropagação computa os gradientes via:</div>
+<span class="quiz-option">Diferenciação numérica</span>
+<span class="quiz-option" data-correct="true">Regra da cadeia do cálculo de trás para frente através da rede</span>
+<span class="quiz-option">Busca aleatória por atualizações ótimas</span>
+<div class="quiz-explanation">A retropropagação aplica a regra da cadeia da saída para a entrada, calculando ∂perda/∂w para cada peso.</div></div>
+</div></div></div></div>
+</div></article>
+
+<div class="chapter-divider"><span class="divider-dot"></span></div>
+
+<article class="chapter" id="ch11" data-chapter="11" data-keywords="vanishing gradient exploding Xavier He initialization batch normalization gradient clipping transfer learning momentum NAG AdaGrad RMSProp Adam dropout regularization">
+<div class="chapter-header">
+<div class="chapter-num">Capítulo 11</div>
+<h2>Treinamento de Redes Neurais Profundas</h2>
+<div class="chapter-meta">
+<span class="read-time">24 min</span>
+<span class="tag">#aprendizado-profundo</span>
+<span class="tag">#otimização</span>
+<span class="tag">#regularização</span>
+</div></div>
+<div class="chapter-body">
+<p class="para">Treinar redes profundas introduz desafios únicos. Os <strong>gradientes evanescentes</strong> ocorrem quando os gradientes encolhem exponencialmente através das camadas; os <strong>gradientes explosivos</strong> são o oposto. Ambos decorrem da retropropagação multiplicativa. A <strong>inicialização dos pesos</strong> mitiga isso: <strong>Xavier/Glorot</strong> (variância = 2/(n_in + n_out)) para sigmoide/tanh; <strong>He</strong> (variância = 2/n_in) para ReLU.</p>
+<p class="para">A <strong>Normalização em Lote (BatchNorm)</strong> é revolucionária: normaliza as entradas de cada camada para média zero e variância unitária em todo o minilote e, em seguida, aplica escala/deslocamento aprendíveis. Isso estabiliza o treinamento, permite taxas de aprendizado mais altas e atua como regularização leve. O <strong>truncamento de gradiente</strong> limita a magnitude dos gradientes. A <strong>aprendizagem por transferência</strong> reutiliza camadas pré-treinadas — prática padrão quando os dados são limitados.</p>
+<p class="para"><strong>Otimizadores mais rápidos</strong>: <strong>Momentum</strong> acumula velocidade; <strong>NAG</strong> olha adiante; <strong>AdaGrad</strong> adapta por parâmetro (decai rápido demais); <strong>RMSProp</strong> usa média móvel exponencial; <strong>Adam</strong> combina Momentum + RMSProp — o otimizador padrão. O <strong>escalonamento da taxa de aprendizado</strong> reduz sistematicamente η. Regularização: penalidade <strong>ℓ₁/ℓ₂</strong>, <strong>Dropout</strong> (desativa neurônios aleatoriamente — força redundância), <strong>max-norm</strong>, <strong>aumento de dados</strong>.</p>
+<div class="formula-block">
+$$ \\text{BatchNorm: } \\hat{x}^{(i)} = \\frac{x^{(i)} - \\mu_{B}}{\\sqrt{\\sigma_{B}^2 + \\epsilon}},\\quad z^{(i)} = \\gamma \\hat{x}^{(i)} + \\beta $$
+$$ \\text{Adam: } m_t = \\beta_{1} m_{t-1} + (1-\\beta_{1})g_t,\\quad s_t = \\beta_{2} s_{t-1} + (1-\\beta_{2})g_t^2 $$
+$$ \\hat{m}_t = \\frac{m_t}{1-\\beta_{1}^t},\\quad \\hat{s}_t = \\frac{s_t}{1-\\beta_{2}^t},\\quad \\theta_{t+1} = \\theta_{t} - \\eta\\frac{\\hat{m}_t}{\\sqrt{\\hat{s}_t}+\\epsilon} $$
+</div>
+<div class="chart-wrap"><canvas id="learningCurveChart" aria-label="Comparação de curvas de aprendizado"></canvas></div>
+<div class="takeaway"><div class="takeaway-title">Pontos-Chave</div><ul>
+<li>Gradientes evanescentes/explosivos afligem redes profundas — a inicialização adequada é essencial</li>
+<li>Inicialização He para ReLU; Xavier/Glorot para sigmoide/tanh</li>
+<li>A BatchNorm normaliza as entradas das camadas — treinamento mais rápido, LRs mais altas, regularização leve</li>
+<li>A aprendizagem por transferência é padrão quando os dados são limitados</li>
+<li>O Adam combina momentum + taxas de aprendizado adaptativas — o otimizador padrão</li>
+<li>O Dropout é a regularização mais popular — força representações redundantes</li>
+<li>O escalonamento da taxa de aprendizado melhora a convergência e o desempenho final</li>
+</ul></div>
+<div class="accordion"><button class="accordion-toggle" aria-expanded="false">Quiz Rápido</button><div class="accordion-body"><div class="accordion-inner"><div class="quiz">
+<div><div class="quiz-q">Q1: A inicialização de He foi projetada para qual ativação?</div>
+<span class="quiz-option">Sigmoide</span>
+<span class="quiz-option" data-correct="true">ReLU (e variantes como Leaky ReLU, ELU)</span>
+<span class="quiz-option">Tanh</span>
+<div class="quiz-explanation">A inicialização de He utiliza variância 2/n_in, levando em conta que a ReLU zera metade das ativações.</div></div>
+<div><div class="quiz-q">Q2: A Normalização em Lote opera:</div>
+<span class="quiz-option">Normalizando as previsões da camada de saída</span>
+<span class="quiz-option" data-correct="true">Normalizando as entradas de cada camada para média zero e variância unitária em todo o minilote</span>
+<span class="quiz-option">Reduzindo o tamanho do lote durante o treinamento</span>
+<div class="quiz-explanation">A BatchNorm normaliza dentro de cada minilote e então aplica escala (γ) e deslocamento (β) aprendíveis.</div></div>
+<div><div class="quiz-q">Q3: O Adam combina quais duas ideias?</div>
+<span class="quiz-option">SGD e BatchNorm</span>
+<span class="quiz-option">Truncamento de gradiente e decaimento de peso</span>
+<span class="quiz-option" data-correct="true">Momentum e RMSProp (LRs adaptativas por parâmetro)</span>
+<div class="quiz-explanation">Adam = Estimativa de Momento Adaptativa. Mantém momentos semelhantes aos do Momentum e do RMSProp por parâmetro.</div></div>
+</div></div></div></div>
+</div></article>
+
+<div class="chapter-divider"><span class="divider-dot"></span></div>
+
+<article class="chapter" id="ch12" data-chapter="12" data-keywords="distributed TensorFlow multiple GPU data parallelism model parallelism in-graph between-graph replication parameter server">
+<div class="chapter-header">
+<div class="chapter-num">Capítulo 12</div>
+<h2>Distribuindo o TensorFlow por Dispositivos e Servidores</h2>
+<div class="chapter-meta">
+<span class="read-time">14 min</span>
+<span class="tag">#distribuído</span>
+<span class="tag">#GPU</span>
+<span class="tag">#escalabilidade</span>
+</div></div>
+<div class="chapter-body">
+<p class="para">À medida que os modelos e conjuntos de dados crescem, distribuir a computação torna-se necessário. O TensorFlow oferece suporte nativo à <strong>execução paralela em múltiplos dispositivos</strong> (CPUs e GPUs). As operações são automaticamente alocadas aos dispositivos disponíveis, com diretivas explícitas de <strong>posicionamento de dispositivo</strong> para controle refinado. A <strong>gestão de memória da GPU</strong> é crítica — as GPUs têm memória limitada, então o TF aloca apenas o necessário.</p>
+<p class="para">Para <strong>múltiplos servidores</strong>, o TF utiliza uma arquitetura distribuída com serviços <strong>mestre</strong> e <strong>trabalhador</strong>. O <strong>paralelismo de dados</strong> divide cada minilote entre dispositivos — cada um calcula gradientes em sua fração e, em seguida, os gradientes são calculados em média. O <strong>paralelismo de modelo</strong> divide o próprio modelo entre dispositivos (diferentes camadas em diferentes GPUs). Dois modos de replicação: <strong>in-graph</strong> (cliente único, um grafo) e <strong>between-graph</strong> (múltiplos clientes, grafos separados — mais comum). Os <strong>servidores de parâmetros</strong> armazenam os parâmetros do modelo; os trabalhadores calculam as atualizações dos gradientes.</p>
+<div class="code-snip"># Device placement in TensorFlow
+with tf.device("/cpu:0"):
+    a = tf.constant([1.0, 2.0, 3.0, 4.0])
+with tf.device("/gpu:0"):
+    b = tf.constant([1.0, 0.0, 1.0, 0.0])
+    c = a + b  # Auto-transfers a to GPU
+
+# Distributed: between-graph replication
+cluster = tf.train.ClusterSpec({
+    "ps": ["ps0.example.com:2222"],
+    "worker": ["worker0.example.com:2222",
+               "worker1.example.com:2222"]
+})</div>
+<div class="takeaway"><div class="takeaway-title">Pontos-Chave</div><ul>
+<li>O TF distribui automaticamente as operações entre CPU e GPU em uma única máquina</li>
+<li>O paralelismo de dados (dividir o lote) domina; o paralelismo de modelo para modelos enormes</li>
+<li>Replicação in-graph (cliente único) vs. between-graph (múltiplos clientes)</li>
+<li>Os servidores de parâmetros centralizam os pesos; os trabalhadores calculam gradientes das frações</li>
+<li>A gestão de memória da GPU e o carregamento eficiente de dados previnem gargalos</li>
+<li>Atualizações síncronas são mais estáveis; as assíncronas são mais rápidas, porém mais ruidosas</li>
+</ul></div>
+<div class="accordion"><button class="accordion-toggle" aria-expanded="false">Quiz Rápido</button><div class="accordion-body"><div class="accordion-inner"><div class="quiz">
+<div><div class="quiz-q">Q1: O paralelismo de dados significa:</div>
+<span class="quiz-option">Diferentes camadas em diferentes dispositivos</span>
+<span class="quiz-option" data-correct="true">O minilote é dividido entre dispositivos, cada um calculando gradientes em sua fração</span>
+<span class="quiz-option">Os dados de treinamento são comprimidos</span>
+<div class="quiz-explanation">O paralelismo de dados divide o lote entre os trabalhadores; os gradientes são calculados em média e aplicados.</div></div>
+<div><div class="quiz-q">Q2: Os servidores de parâmetros:</div>
+<span class="quiz-option">Armazenam o conjunto de dados de treinamento</span>
+<span class="quiz-option" data-correct="true">Mantêm e atualizam os parâmetros do modelo, recebendo gradientes dos trabalhadores</span>
+<span class="quiz-option">Gerenciam a memória da GPU</span>
+<div class="quiz-explanation">Os servidores de parâmetros armazenam os parâmetros do modelo. Os trabalhadores obtêm os parâmetros, calculam gradientes e enviam as atualizações de volta.</div></div>
+<div><div class="quiz-q">Q3: Between-graph vs. in-graph replication:</div>
+<span class="quiz-option" data-correct="true">Between-graph: cada trabalhador tem seu próprio grafo; in-graph: um grafo abrange os dispositivos</span>
+<span class="quiz-option">Between-graph usa apenas GPUs</span>
+<span class="quiz-option">Nenhuma diferença prática</span>
+<div class="quiz-explanation">A replicação between-graph tem clientes separados construindo grafos independentes — comum para treinamento distribuído.</div></div>
+</div></div></div></div>
+</div></article>
+
+<div class="chapter-divider"><span class="divider-dot"></span></div>
+
+<article class="chapter" id="ch13" data-chapter="13" data-keywords="CNN convolution kernel filter feature map pooling LeNet AlexNet GoogLeNet Inception ResNet skip connection visual cortex">
+<div class="chapter-header">
+<div class="chapter-num">Capítulo 13</div>
+<h2>Redes Neurais Convolucionais</h2>
+<div class="chapter-meta">
+<span class="read-time">22 min</span>
+<span class="tag">#cnn</span>
+<span class="tag">#convolução</span>
+<span class="tag">#visão-computacional</span>
+</div></div>
+<div class="chapter-body">
+<p class="para">As CNNs são inspiradas no <strong>córtex visual</strong>, onde os neurônios respondem a campos receptivos específicos e detectam padrões simples compondo-os hierarquicamente em representações complexas. Uma <strong>camada convolucional</strong> aplica <strong>filtros</strong> (kernels) aprendíveis que deslizam sobre a entrada, calculando produtos escalares em cada posição e produzindo <strong>mapas de características</strong>. Principais vantagens: <strong>conectividade esparsa</strong> (apenas regiões locais), <strong>compartilhamento de parâmetros</strong> (mesmo filtro em toda a imagem — equivariância à translação), drástica redução de parâmetros.</p>
+<p class="para">Após a convolução, as <strong>camadas de pooling</strong> reduzem a resolução: o <strong>max pooling</strong> toma o máximo em cada janela; o <strong>average pooling</strong> toma a média. Arquiteturas clássicas: <strong>LeNet-5</strong> (1998) estabeleceu conv→pool→conv→pool→fc. A <strong>AlexNet</strong> (2012) — mais profunda, ReLU, Dropout, venceu o ImageNet por ampla margem, deflagrando a revolução do aprendizado profundo. A <strong>GoogLeNet</strong> (2014) — módulos inception (múltiplos tamanhos de filtro em paralelo). A <strong>ResNet</strong> (2015) — inovadoras conexões residuais: aprendem funções residuais F(x)=H(x)−x, possibilitando redes com mais de 152 camadas.</p>
+<div class="formula-block">
+$$ S(i,j) = (I * K)(i,j) = \\sum_{m=0}^{M-1}\\sum_{n=0}^{N-1} I(i+m, j+n) \\cdot K(m, n) $$
+$$ \\text{ResNet block: } \\mathbf{y} = \\mathcal{F}(\\mathbf{x}, \\{W_i\\}) + \\mathbf{x} $$
+</div>
+<div class="takeaway"><div class="takeaway-title">Pontos-Chave</div><ul>
+<li>As camadas convolucionais utilizam filtros aprendidos para detecção local de características com compartilhamento de parâmetros</li>
+<li>A conectividade esparsa reduz drasticamente os parâmetros em comparação com camadas totalmente conectadas</li>
+<li>O pooling proporciona redução espacial e invariância translacional</li>
+<li>LeNet → AlexNet → GoogLeNet → ResNet: a evolução arquitetural</li>
+<li>As conexões residuais da ResNet permitem treinar redes com centenas de camadas</li>
+<li>A memória da CNN é dominada pelos mapas de características das camadas iniciais; a computação, pelas camadas finais</li>
+</ul></div>
+<div class="accordion"><button class="accordion-toggle" aria-expanded="false">Quiz Rápido</button><div class="accordion-body"><div class="accordion-inner"><div class="quiz">
+<div><div class="quiz-q">Q1: Principal vantagem do compartilhamento de parâmetros nas CNNs:</div>
+<span class="quiz-option">Treinamento mais rápido na GPU</span>
+<span class="quiz-option" data-correct="true">Redução drástica de parâmetros e equivariância à translação</span>
+<span class="quiz-option">Melhor tratamento de imagens coloridas</span>
+<div class="quiz-explanation">O mesmo filtro desliza por toda a imagem — uma característica detectada em uma localização pode ser detectada em qualquer lugar.</div></div>
+<div><div class="quiz-q">Q2: Que problema as conexões residuais da ResNet resolveram?</div>
+<span class="quiz-option">Sobreajuste em conjuntos de dados pequenos</span>
+<span class="quiz-option" data-correct="true">O problema da degradação — redes mais profundas com desempenho pior devido aos gradientes evanescentes</span>
+<span class="quiz-option">Velocidade de inferência lenta</span>
+<div class="quiz-explanation">As conexões residuais fornecem uma via direta para o gradiente, permitindo que redes muito profundas treinem efetivamente.</div></div>
+<div><div class="quiz-q">Q3: O max pooling opera:</div>
+<span class="quiz-option">Calculando a média dos valores em uma janela</span>
+<span class="quiz-option" data-correct="true">Tomando o valor máximo dentro de cada janela de pooling</span>
+<span class="quiz-option">Aplicando pesos aprendidos a cada posição</span>
+<div class="quiz-explanation">O max pooling seleciona a ativação mais forte em cada janela, reduzindo as dimensões espaciais enquanto retém as características salientes.</div></div>
+</div></div></div></div>
+</div></article>
+
+<div class="chapter-divider"><span class="divider-dot"></span></div>
+
+<article class="chapter" id="ch14" data-chapter="14" data-keywords="RNN recurrent LSTM GRU sequence time series NLP word embedding encoder decoder machine translation BPTT">
+<div class="chapter-header">
+<div class="chapter-num">Capítulo 14</div>
+<h2>Redes Neurais Recorrentes</h2>
+<div class="chapter-meta">
+<span class="read-time">22 min</span>
+<span class="tag">#rnn</span>
+<span class="tag">#lstm</span>
+<span class="tag">#pln</span>
+</div></div>
+<div class="chapter-body">
+<p class="para">As Redes Neurais Recorrentes (RNNs) processam dados sequenciais mantendo estado interno ao longo dos passos de tempo. Um <strong>neurônio recorrente</strong> recebe tanto a entrada atual quanto sua saída anterior — criando um laço de realimentação. As RNNs suportam várias configurações: sequência-para-sequência, sequência-para-vetor, vetor-para-sequência e arquiteturas codificador-decodificador.</p>
+<p class="para">A <strong>Retropropagação Através do Tempo (BPTT)</strong> desenrola a rede para o treinamento. As RNNs básicas sofrem de <strong>gradientes evanescentes/explosivos</strong> através do tempo, limitando as dependências de longo prazo. A <strong>LSTM</strong> (Hochreiter &amp; Schmidhuber, 1997) resolve isso com células de memória com portões: <strong>portão de esquecimento</strong> (descarta), <strong>portão de entrada</strong> (armazena novas informações), <strong>portão de saída</strong> (controla a saída). O estado da célula atua como uma via expressa para o gradiente. A <strong>GRU</strong> simplifica com dois portões (reinicialização, atualização), oferecendo desempenho semelhante com menos parâmetros.</p>
+<p class="para">Para PLN: os <strong>embeddings de palavras</strong> (Word2Vec, GloVe) mapeiam palavras para vetores densos onde as relações são capturadas por aritmética vetorial (rei − homem + mulher ≈ rainha). Arquiteturas <strong>codificador-decodificador</strong> para tradução: o codificador comprime a entrada em um vetor de pensamento; o decodificador gera a saída. Os mecanismos de atenção (inovações posteriores) melhoram dramaticamente isso ao permitir acesso focado ao contexto.</p>
+<div class="formula-block">
+$$ \begin{aligned} \mathbf{f}_{t} & = \sigma(\mathbf{W}_{f} \cdot [\mathbf{h}_{t-1}, \mathbf{x}_{t}] + \mathbf{b}_{f}) \\
+\mathbf{i}_{t} & = \sigma(\mathbf{W}_{i} \cdot [\mathbf{h}_{t-1}, \mathbf{x}_{t}] + \mathbf{b}_{i}) \\
+\mathbf{o}_{t} & = \sigma(\mathbf{W}_{o} \cdot [\mathbf{h}_{t-1}, \mathbf{x}_{t}] + \mathbf{b}_{o}) \\
+\tilde{\mathbf{C}}_{t} & = \tanh(\mathbf{W}_{C} \cdot [\mathbf{h}_{t-1}, \mathbf{x}_{t}] + \mathbf{b}_{C}) \\
+\mathbf{C}_{t} & = \mathbf{f}_{t} \odot \mathbf{C}_{t-1} + \mathbf{i}_{t} \odot \tilde{\mathbf{C}}_{t} \\
+\mathbf{h}_{t} & = \mathbf{o}_{t} \odot \tanh(\mathbf{C}_{t}) \end{aligned} $$
+</div>
+<div class="takeaway"><div class="takeaway-title">Pontos-Chave</div><ul>
+<li>As RNNs mantêm estado ao longo dos passos de tempo por meio de conexões recorrentes com pesos compartilhados</li>
+<li>A BPTT desenrola a rede através do tempo para o cálculo dos gradientes</li>
+<li>As RNNs básicas não conseguem capturar dependências de longo prazo (gradientes evanescentes através do tempo)</li>
+<li>A LSTM resolve isso com células de memória com portões — portões de esquecimento, entrada e saída</li>
+<li>A GRU simplifica a LSTM com dois portões (reinicialização, atualização) — frequentemente igualmente eficaz</li>
+<li>Os embeddings de palavras capturam relações semânticas em espaços vetoriais densos</li>
+<li>As arquiteturas codificador-decodificador lidam com transdução de sequências (tradução, sumarização)</li>
+</ul></div>
+<div class="accordion"><button class="accordion-toggle" aria-expanded="false">Quiz Rápido</button><div class="accordion-body"><div class="accordion-inner"><div class="quiz">
+<div><div class="quiz-q">Q1: Problema fundamental das RNNs básicas em sequências longas:</div>
+<span class="quiz-option">Exigem muita memória</span>
+<span class="quiz-option" data-correct="true">Gradientes evanescentes através do tempo impedem o aprendizado de dependências de longo prazo</span>
+<span class="quiz-option">Não conseguem processar sequências de comprimento variável</span>
+<div class="quiz-explanation">Os gradientes decaem exponencialmente através dos passos de tempo, tornando impossível aprender dependências além de ~10 passos.</div></div>
+<div><div class="quiz-q">Q2: Na LSTM, o portão de esquecimento controla:</div>
+<span class="quiz-option">Qual saída enviar</span>
+<span class="quiz-option" data-correct="true">Quais informações descartar do estado da célula</span>
+<span class="quiz-option">Qual entrada processar primeiro</span>
+<div class="quiz-explanation">O portão de esquecimento (f_t, 0-1 via sigmoide) multiplica o estado da célula, esquecendo seletivamente informações irrelevantes.</div></div>
+<div><div class="quiz-q">Q3: A GRU difere da LSTM principalmente por:</div>
+<span class="quiz-option">Usar apenas ativações ReLU</span>
+<span class="quiz-option" data-correct="true">Fundir os portões de esquecimento+entrada em um único portão de atualização, fundindo o estado da célula com o estado oculto</span>
+<span class="quiz-option">Remover todos os mecanismos de portão</span>
+<div class="quiz-explanation">A GRU possui dois portões (reinicialização, atualização) em vez de três, e combina o estado da célula e o estado oculto em um só.</div></div>
+</div></div></div></div>
+</div></article>
+
+<div class="chapter-divider"><span class="divider-dot"></span></div>
+
+<article class="chapter" id="ch15" data-chapter="15" data-keywords="autoencoder undercomplete stacked denoising sparse variational VAE generative unsupervised pretraining reconstruction">
+<div class="chapter-header">
+<div class="chapter-num">Capítulo 15</div>
+<h2>Autoencoders</h2>
+<div class="chapter-meta">
+<span class="read-time">18 min</span>
+<span class="tag">#autoencoder</span>
+<span class="tag">#não-supervisionado</span>
+<span class="tag">#generativo</span>
+</div></div>
+<div class="chapter-body">
+<p class="para">Os Autoencoders são redes neurais treinadas para copiar sua entrada na sua saída, aprendendo representações eficientes no processo. Eles consistem em um <strong>codificador</strong> (comprime a entrada para um gargalo latente) e um <strong>decodificador</strong> (reconstrói a partir do gargalo). Um <strong>autoencoder subcompleto</strong> — gargalo menor que a entrada — força a captura de características salientes, análogo a um PCA não linear. As restrições impedem o aprendizado da função identidade.</p>
+<p class="para">Variantes: <strong>Autoencoders empilhados</strong> treinam camada por camada. O <strong>emparelhamento de pesos</strong> (decodificador = transposta do codificador) reduz os parâmetros. Os <strong>autoencoders com remoção de ruído</strong> adicionam ruído à entrada, mas devem reconstruir o original limpo — forçando características robustas que capturam a distribuição dos dados. Os <strong>autoencoders esparsos</strong> adicionam penalidade de esparsidade (divergência KL), incentivando representações distribuídas.</p>
+<p class="para">Os <strong>Autoencoders Variacionais (VAEs)</strong> codificam para uma distribuição (média, variância) em vez de um ponto. O decodificador amostra dessa distribuição; a perda inclui reconstrução + divergência KL para a Gaussiana padrão. Isso cria um <strong>espaço latente suave e contínuo</strong> onde a amostragem e a interpolação produzem novas saídas realistas — unindo autoencoders e modelos generativos probabilísticos. Os autoencoders foram historicamente importantes para o pré-treinamento não supervisionado de redes profundas.</p>
+<div class="formula-block">
+$$ \\text{AE loss: } \\mathcal{L} = \\| \\mathbf{x} - d(e(\\mathbf{x})) \\|^2 \\qquad \\text{Denoising: } \\mathcal{L} = \\| \\mathbf{x} - d(e(\\tilde{\\mathbf{x}})) \\|^2 $$
+$$ \\text{VAE loss: } \\mathcal{L} = \\mathbb{E}_{q_{\\phi}(\\mathbf{z}|\\mathbf{x})}[\\log p_{\\theta}(\\mathbf{x}|\\mathbf{z})] - D_{KL}\\bigl(q_{\\phi}(\\mathbf{z}|\\mathbf{x}) \\| p(\\mathbf{z})\\bigr) $$
+</div>
+<div class="takeaway"><div class="takeaway-title">Pontos-Chave</div><ul>
+<li>Os autoencoders aprendem representações comprimidas reconstruindo a entrada através de um gargalo</li>
+<li>AE subcompleto ~ PCA não linear; as restrições impedem o aprendizado da identidade</li>
+<li>Os AEs com remoção de ruído aprendem características robustas reconstruindo a entrada limpa a partir da entrada corrompida</li>
+<li>Os AEs esparsos incentivam representações distribuídas e interpretáveis via penalidade de esparsidade</li>
+<li>Os VAEs codificam para distribuições, permitindo espaços latentes suaves e amostragem generativa</li>
+<li>Os AEs empilhados foram historicamente utilizados para pré-treinamento não supervisionado de redes profundas</li>
+</ul></div>
+<div class="accordion"><button class="accordion-toggle" aria-expanded="false">Quiz Rápido</button><div class="accordion-body"><div class="accordion-inner"><div class="quiz">
+<div><div class="quiz-q">Q1: Um autoencoder subcompleto tem um gargalo:</div>
+<span class="quiz-option">Igual à dimensão da entrada</span>
+<span class="quiz-option" data-correct="true">Menor que a entrada, forçando a compressão das características salientes</span>
+<span class="quiz-option">Maior que a entrada para melhor reconstrução</span>
+<div class="quiz-explanation">Um gargalo subcompleto força a rede a aprender representações comprimidas, descartando o ruído.</div></div>
+<div><div class="quiz-q">Q2: O autoencoder com remoção de ruído difere do padrão por:</div>
+<span class="quiz-option">Usar perda de entropia cruzada</span>
+<span class="quiz-option" data-correct="true">Receber entrada corrompida, mas reconstruir o original limpo</span>
+<span class="quiz-option">Ter mais camadas no codificador</span>
+<div class="quiz-explanation">Ao treinar para remover ruído, aprendem-se características que capturam a verdadeira variedade dos dados, em vez de memorizar padrões de entrada.</div></div>
+<div><div class="quiz-q">Q3: O que torna os VAEs generativos?</div>
+<span class="quiz-option">Gargalo maior que os AEs padrão</span>
+<span class="quiz-option" data-correct="true">Distribuição latente suave da qual novas amostras podem ser extraídas e decodificadas</span>
+<span class="quiz-option">Treinamento em dados não rotulados</span>
+<div class="quiz-explanation">Os VAEs impõem um espaço latente Gaussiano, tornando-o contínuo — amostras aleatórias são decodificadas em novas saídas realistas.</div></div>
+</div></div></div></div>
+</div></article>
+
+<div class="chapter-divider"><span class="divider-dot"></span></div>
+
+<article class="chapter" id="ch16" data-chapter="16" data-keywords="reinforcement learning agent environment reward policy MDP Q-learning DQN deep Q-network policy gradient REINFORCE AlphaGo">
+<div class="chapter-header">
+<div class="chapter-num">Capítulo 16</div>
+<h2>Aprendizado por Reforço</h2>
+<div class="chapter-meta">
+<span class="read-time">24 min</span>
+<span class="tag">#aprendizado-por-reforço</span>
+<span class="tag">#DQN</span>
+<span class="tag">#gradiente-de-política</span>
+</div></div>
+<div class="chapter-body">
+<p class="para">O Aprendizado por Reforço (RL) é o terceiro grande paradigma de AM: um <strong>agente</strong> interage com um <strong>ambiente</strong>, realizando <strong>ações</strong> e recebendo <strong>recompensas</strong>. O objetivo do agente: aprender uma <strong>política</strong> π(a|s) que maximize a recompensa cumulativa por tentativa e erro. Diferentemente do aprendizado supervisionado, não há respostas corretas. O <strong>OpenAI Gym</strong> fornece ambientes padronizados para avaliação comparativa.</p>
+<p class="para">A <strong>busca de políticas</strong> otimiza diretamente os parâmetros da política — por exemplo, utilizando uma rede neural que emite probabilidades de ação. O <strong>problema da atribuição de crédito</strong>: quais ações causaram a recompensa final? Os <strong>gradientes de política</strong> via <strong>REINFORCE</strong>: aumentam a probabilidade de ações com alta recompensa. Este é um método de Monte Carlo — aguarda o fim do episódio, levando a alta variância.</p>
+<p class="para">Os <strong>Processos de Decisão de Markov (MDPs)</strong> formalizam o RL: (S, A, P, R, γ). O <strong>Q-Learning</strong> aprende Q(s,a) — retorno esperado da ação a no estado s, seguindo a política ótima. A equação de Bellman impulsiona o aprendizado. As <strong>Deep Q-Networks (DQN)</strong> (DeepMind, 2013) utilizam uma rede neural profunda para aproximar Q(s,a) a partir de pixels brutos. Duas inovações-chave: <strong>replay de experiência</strong> (descorrelaciona as amostras de treinamento) e <strong>redes-alvo</strong> (alvos Q estáveis). O <strong>AlphaGo</strong> (2016) combinou redes profundas com a Busca em Árvore de Monte Carlo para derrotar o campeão mundial de Go.</p>
+<div class="formula-block">
+$$ Q(s,a) \\leftarrow Q(s,a) + \\alpha\\Bigl[r + \\gamma \\max_{a'} Q(s',a') - Q(s,a)\\Bigr] $$
+$$ \\nabla_{\\theta} J(\\theta) \\approx \\frac{1}{N}\\sum_{n=1}^{N}\\sum_{t=1}^{T_n} \\nabla_{\\theta} \\log \\pi_{\\theta}(a_t^n|s_t^n) \\cdot G_t^n $$
+$$ \\text{DQN loss: } \\mathcal{L} = \\bigl(r + \\gamma \\max_{a'} Q_{\\text{target}}(s',a') - Q(s,a)\\bigr)^2 $$
+</div>
+<div class="highlight-box"><h4>Inovações Revolucionárias da DQN</h4><p style="font-size:0.9rem;color:var(--ink-soft);"><strong>Replay de Experiência:</strong> A amostragem aleatória de transições passadas de um buffer de replay descorrelaciona os dados de treinamento. <strong>Rede-Alvo:</strong> Uma cópia periodicamente atualizada da Q-network previne o problema do "alvo móvel". Juntas, essas inovações permitiram que o RL escalasse para entradas visuais de alta dimensão pela primeira vez.</p></div>
+<div class="takeaway"><div class="takeaway-title">Pontos-Chave</div><ul>
+<li>RL: o agente aprende o comportamento ótimo por meio de interação, recompensas e penalidades</li>
+<li>Política = mapeamento de estados para ações; pode ser representada por redes neurais</li>
+<li>Problema da atribuição de crédito: quais ações causaram a recompensa?</li>
+<li>Gradiente de política REINFORCE: aumenta a probabilidade de ações recompensadoras</li>
+<li>Q-Learning aprende a função ação-valor via equação de otimalidade de Bellman</li>
+<li>DQN = rede neural profunda para Q(s,a) + replay de experiência + rede-alvo</li>
+<li>AlphaGo combinou redes profundas com Busca em Árvore de Monte Carlo para um jogo de Go sobre-humano</li>
+</ul></div>
+<div class="accordion"><button class="accordion-toggle" aria-expanded="false">Quiz Rápido</button><div class="accordion-body"><div class="accordion-inner"><div class="quiz">
+<div><div class="quiz-q">Q1: O problema da atribuição de crédito refere-se a:</div>
+<span class="quiz-option">Qual pesquisador recebe o crédito por um algoritmo</span>
+<span class="quiz-option" data-correct="true">Determinar quais ações em uma sequência causaram a recompensa final</span>
+<span class="quiz-option">Atribuir recompensas a agentes em cenários multiagente</span>
+<div class="quiz-explanation">Quando uma recompensa chega após muitas ações, o agente deve descobrir quais ações contribuíram para aquele resultado.</div></div>
+<div><div class="quiz-q">Q2: O replay de experiência na DQN resolve:</div>
+<span class="quiz-option">Velocidade de treinamento lenta</span>
+<span class="quiz-option" data-correct="true">Amostras de treinamento consecutivas correlacionadas que desestabilizam o aprendizado</span>
+<span class="quiz-option">Falta de dados de treinamento</span>
+<div class="quiz-explanation">Os estados consecutivos no RL são altamente correlacionados. O replay de experiência embaralha as transições passadas, descorrelacionando os lotes.</div></div>
+<div><div class="quiz-q">Q3: Propósito da rede-alvo na DQN:</div>
+<span class="quiz-option">Classificar estados antes da Q-network</span>
+<span class="quiz-option" data-correct="true">Fornecer alvos de valor Q estáveis atualizando com menor frequência</span>
+<span class="quiz-option">Gerar amostras do buffer de replay</span>
+<div class="quiz-explanation">Sem uma rede-alvo, os valores Q perseguem suas próprias previsões. A rede-alvo fornece alvos estáveis.</div></div>
+</div></div></div></div>
+</div></article>
+
+<div class="chapter" id="comparison">
+<div class="chapter-header">
+<div class="chapter-num">Referência</div>
+<h2>Matriz de Comparação de Algoritmos</h2>
+<div class="chapter-meta"><span class="tag">#referência</span><span class="tag">#comparação</span></div>
+</div>
+<div class="chapter-body">
+<div style="overflow-x:auto;">
+<table class="comparison-table">
+<thead>
+<tr><th>Algoritmo</th><th>Tipo</th><th>Complexidade</th><th>Velocidade</th><th>Interpret.</th><th>Não Linear</th><th>Ideal Para</th></tr>
+</thead>
+<tbody>
+<tr><td>Regressão Linear</td><td>Reg</td><td>O(n²m)</td><td>Rápida</td><td>Alta</td><td>Não</td><td>Relações lineares simples</td></tr>
+<tr><td>Regressão Logística</td><td>Class</td><td>O(nm)</td><td>Rápida</td><td>Alta</td><td>Não</td><td>Linha de base binária/multiclasse</td></tr>
+<tr><td>SVM (RBF)</td><td>Ambas</td><td>O(m²~m³)</td><td>Média</td><td>Média</td><td>Sim</td><td>Pequeno-médio, fronteiras complexas</td></tr>
+<tr><td>Árvore de Decisão</td><td>Ambas</td><td>O(n·m·log m)</td><td>Rápida</td><td>Muito Alta</td><td>Sim</td><td>Interpretável, não linear</td></tr>
+<tr><td>Floresta Aleatória</td><td>Ambas</td><td>O(n·m·log m·B)</td><td>Média</td><td>Média</td><td>Sim</td><td>Propósito geral, import. de caract.</td></tr>
+<tr><td>Gradient Boosting</td><td>Ambas</td><td>O(n·m·B)</td><td>Média</td><td>Baixa</td><td>Sim</td><td>Dados tabulares vencedores de competições</td></tr>
+<tr><td>k-NN</td><td>Ambas</td><td>O(1)</td><td>Lenta</td><td>Média</td><td>Sim</td><td>Conjuntos pequenos, sem treinamento</td></tr>
+<tr><td>Naive Bayes</td><td>Class</td><td>O(nm)</td><td>Rápida</td><td>Média</td><td>Não</td><td>Classificação de texto, alta dimensão</td></tr>
+<tr><td>MLP / DNN</td><td>Ambas</td><td>Alta</td><td>Rápida</td><td>Muito Baixa</td><td>Sim</td><td>Padrões complexos, grandes dados</td></tr>
+<tr><td>CNN</td><td>Ambas</td><td>Muito Alta</td><td>Rápida</td><td>Baixa</td><td>Sim</td><td>Imagens, dados espaciais</td></tr>
+<tr><td>RNN / LSTM</td><td>Ambas</td><td>Alta</td><td>Média</td><td>Muito Baixa</td><td>Sim</td><td>Sequências, séries temporais, PLN</td></tr>
+<tr><td>PCA</td><td>Transf. Não Sup.</td><td>O(n²m)</td><td>Rápida</td><td>Alta</td><td>Não</td><td>Redução de dimensionalidade</td></tr>
+<tr><td>t-SNE</td><td>Transf. Não Sup.</td><td>O(m²)</td><td>Lenta</td><td>Média</td><td>Sim</td><td>Visualização (2D/3D)</td></tr>
+<tr><td>K-Means</td><td>Agrup. Não Sup.</td><td>O(k·m·n·iter)</td><td>Média</td><td>Média</td><td>Sim</td><td>Agrupamentos esféricos</td></tr>
+<tr><td>DBSCAN</td><td>Agrup. Não Sup.</td><td>O(m log m)</td><td>Média</td><td>Média</td><td>Sim</td><td>Agrupamentos de formato arbitrário</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+
+<div class="footer">
+    <p>Masterclass de Machine Learning na Prática — Baseada na obra "Hands-On Machine Learning with Scikit-Learn and TensorFlow" de Aurélien Géron (O'Reilly Media).</p>
+    <p style="margin-top:var(--space-2);">Criada para estudo em nível de pós-graduação. Todas as fórmulas renderizadas com MathJax 3. Gráficos via Chart.js. Sistema de design: Atlas Console.</p>
+</div>
+
+</main>
+</div>
+</div>
+
+<button class="back-top" id="backTop" aria-label="Voltar ao topo">&#8593;</button>
+
+<script>
+
+document.addEventListener('DOMContentLoaded',function(){
+  const themeToggle=document.getElementById('themeToggle');
+  const progressBar=document.getElementById('progressBar');
+  const progressChip=document.getElementById('progressChip');
+  const searchInput=document.getElementById('searchInput');
+  const backTop=document.getElementById('backTop');
+  const chapters=document.querySelectorAll('.chapter');
+  const navLinks=document.querySelectorAll('#chapterNav a');
+  const noResults=document.getElementById('noResults');
+  const mainContent=document.getElementById('mainContent');
+  
+  let savedTheme=localStorage.getItem('ml-masterclass-theme')||'light';
+  document.documentElement.setAttribute('data-theme',savedTheme);
+  updateThemeButton(savedTheme);
+  
+  themeToggle.addEventListener('click',function(){
+    let current=document.documentElement.getAttribute('data-theme')||'light';
+    let next=current==='dark'?'light':'dark';
+    document.documentElement.setAttribute('data-theme',next);
+    localStorage.setItem('ml-masterclass-theme',next);
+    updateThemeButton(next);
+  });
+  
+  function updateThemeButton(t){
+    themeToggle.textContent=t==='dark'?'\u25D2 Claro':'\u25D0 Escuro';
+  }
+  
+  function updateProgress(){
+    let scrollTop=window.scrollY;
+    let docHeight=document.documentElement.scrollHeight-window.innerHeight;
+    let pct=docHeight>0?(scrollTop/docHeight)*100:0;
+    document.documentElement.style.setProperty('--progress',pct+'%');
+    let visible=0;
+    chapters.forEach(function(ch){let r=ch.getBoundingClientRect();if(r.top<window.innerHeight&&r.bottom>0)visible++;});
+    progressChip.textContent=String(visible).padStart(2,'0')+' / 16';
+  }
+  
+  function updateActiveNav(){
+    let current='';
+    chapters.forEach(function(ch){
+      let r=ch.getBoundingClientRect();
+      if(r.top<=120&&r.bottom>120)current=ch.id;
+    });
+    navLinks.forEach(function(a){
+      a.classList.toggle('active',a.getAttribute('href')==='#'+current);
+    });
+  }
+  
+  function toggleBackTop(){
+    backTop.classList.toggle('visible',window.scrollY>600);
+  }
+  
+  window.addEventListener('scroll',function(){
+    updateProgress();updateActiveNav();toggleBackTop();
+  });
+  updateProgress();updateActiveNav();toggleBackTop();
+  
+  backTop.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+
+  searchInput.addEventListener('input',function(){
+    let q=this.value.toLowerCase().trim();
+    let found=0;
+    chapters.forEach(function(ch){
+      let kw=ch.getAttribute('data-keywords')||'';
+      let txt=(ch.textContent||'').toLowerCase();
+      let match=!q||txt.includes(q)||kw.includes(q);
+      ch.style.display=match?'':'none';
+      if(match)found++;
+    });
+    noResults.classList.toggle('show',found===0&&q.length>0);
+  });
+  
+  document.querySelectorAll('.accordion-toggle').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      this.parentElement.classList.toggle('open');
+      this.setAttribute('aria-expanded',this.parentElement.classList.contains('open'));
+    });
+  });
+  
+  document.querySelectorAll('.quiz-option').forEach(function(opt){
+    opt.addEventListener('click',function(){
+      let parent=this.parentElement;
+      if(parent.querySelector('.quiz-option.correct')||parent.querySelector('.quiz-option.wrong'))return;
+      let isCorrect=this.hasAttribute('data-correct');
+      this.classList.add(isCorrect?'correct':'wrong');
+      let expl=parent.querySelector('.quiz-explanation');
+      if(expl)expl.classList.add('show');
+      if(!isCorrect){
+        parent.querySelectorAll('.quiz-option[data-correct]').forEach(function(c){c.classList.add('correct');});
+      }
+    });
+  });
+  
+  // ROC Chart
+  let rocCtx=document.getElementById('rocChart');
+  if(rocCtx){
+    let labels=[];let tpr1=[];let fpr1=[];let tpr2=[];let fpr2=[];
+    for(let i=0;i<=100;i++){let x=i/100;labels.push(x.toFixed(2));tpr1.push(Math.pow(x,0.4));fpr1.push(x);tpr2.push(Math.pow(x,0.15));fpr2.push(Math.pow(x,1.5));}
+    new Chart(rocCtx,{type:'line',data:{labels:labels,datasets:[
+      {label:'Bom Classificador (AUC=0,92)',data:tpr1.map(function(v,i){return{x:fpr1[i],y:v};}),borderColor:'#1a7f79',backgroundColor:'rgba(26,127,121,0.1)',fill:true,tension:0.3,pointRadius:0},
+      {label:'Aleatório (AUC=0,50)',data:fpr1.map(function(v){return{x:v,y:v};}),borderColor:'#c86b4b',borderDash:[5,5],tension:0.3,pointRadius:0},
+      {label:'Excelente (AUC=0,98)',data:tpr2.map(function(v,i){return{x:fpr2[i],y:v};}),borderColor:'#5f8b5a',backgroundColor:'rgba(95,139,90,0.08)',fill:true,tension:0.3,pointRadius:0}
+    ]},options:{responsive:true,scales:{x:{title:{display:true,text:'Taxa de Falsos Positivos'},min:0,max:1},y:{title:{display:true,text:'Taxa de Verdadeiros Positivos (Revocação)'},min:0,max:1}},plugins:{legend:{position:'bottom'}}}});
+  }
+  
+  // Bias-Variance Chart
+  let bvCtx=document.getElementById('biasVarianceChart');
+  if(bvCtx){
+    let x=[];for(let i=1;i<=20;i++)x.push(i);
+    let trainErr=[0.05,0.08,0.06,0.04,0.03,0.025,0.022,0.02,0.018,0.016,0.015,0.014,0.013,0.012,0.011,0.010,0.009,0.008,0.007,0.006];
+    let valErr=[0.50,0.35,0.28,0.22,0.18,0.15,0.13,0.12,0.115,0.11,0.108,0.107,0.108,0.11,0.115,0.12,0.128,0.14,0.155,0.175];
+    new Chart(bvCtx,{type:'line',data:{labels:x,datasets:[
+      {label:'Erro de Treinamento',data:trainErr,borderColor:'#1a7f79',backgroundColor:'rgba(26,127,121,0.1)',fill:true,tension:0.4,pointRadius:1},
+      {label:'Erro de Validação',data:valErr,borderColor:'#c86b4b',backgroundColor:'rgba(200,107,75,0.1)',fill:true,tension:0.4,pointRadius:1}
+    ]},options:{responsive:true,scales:{x:{title:{display:true,text:'Complexidade do Modelo'}},y:{title:{display:true,text:'Erro'},min:0}},plugins:{legend:{position:'bottom'},annotation:{annotations:{biasZone:{type:'box',xMin:1,xMax:7,backgroundColor:'rgba(26,127,121,0.05)',label:{display:true,content:'Alto Viés Subajuste'}},varianceZone:{type:'box',xMin:14,xMax:20,backgroundColor:'rgba(200,107,75,0.05)',label:{display:true,content:'Alta Variância Sobreajuste'}},optimalZone:{type:'box',xMin:8,xMax:12,backgroundColor:'rgba(95,139,90,0.05)',label:{display:true,content:'Ótimo'}}}}}}});
+  }
+  
+  // PCA Explained Variance
+  let pcaCtx=document.getElementById('pcaChart');
+  if(pcaCtx){
+    let comps=['PC1','PC2','PC3','PC4','PC5','PC6','PC7','PC8','PC9','PC10','PC11','PC12','PC13','PC14','PC15'];
+    let indiv=[0.29,0.18,0.12,0.09,0.07,0.05,0.04,0.03,0.025,0.020,0.016,0.014,0.011,0.009,0.007];
+    let cumul=[];let s=0;indiv.forEach(function(v){s+=v;cumul.push(s);});
+    new Chart(pcaCtx,{type:'bar',data:{labels:comps,datasets:[
+      {label:'Variância Explicada Individual',data:indiv,backgroundColor:'rgba(26,127,121,0.6)',borderColor:'#1a7f79',borderWidth:1},
+      {label:'Acumulada',data:cumul,type:'line',borderColor:'#c86b4b',backgroundColor:'transparent',borderWidth:2,pointRadius:2,tension:0.3,yAxisID:'y1'}
+    ]},options:{responsive:true,scales:{y:{title:{display:true,text:'Razão de Variância Explicada'},min:0,max:0.35},y1:{position:'right',title:{display:true,text:'Acumulada'},min:0,max:1,grid:{drawOnChartArea:false}}},plugins:{legend:{position:'bottom'}}}});
+  }
+  
+  // Learning Curves comparison
+  let lcCtx=document.getElementById('learningCurveChart');
+  if(lcCtx){
+    let epochs=[];for(let i=0;i<100;i++)epochs.push(i);
+    let sgd=[];let momentum=[];let adam=[];
+    for(let i=0;i<100;i++){sgd.push(Math.exp(-i/30)+0.02*Math.sin(i/5));momentum.push(Math.exp(-i/15)+0.01*Math.sin(i/8));adam.push(Math.exp(-i/8)+0.005*Math.sin(i/12));}
+    new Chart(lcCtx,{type:'line',data:{labels:epochs,datasets:[
+      {label:'SGD',data:sgd,borderColor:'#c86b4b',borderWidth:1.5,pointRadius:0,tension:0.3},
+      {label:'Momentum',data:momentum,borderColor:'#d8a357',borderWidth:1.5,pointRadius:0,tension:0.3},
+      {label:'Adam',data:adam,borderColor:'#1a7f79',borderWidth:2,pointRadius:0,tension:0.3}
+    ]},options:{responsive:true,scales:{x:{title:{display:true,text:'Épocas'}},y:{title:{display:true,text:'Perda'},min:0,type:'logarithmic'}},plugins:{legend:{position:'bottom'}}}});
+  }
+  
+  // KPIs
+  let kpiGrid=document.querySelector('.sidebar .kpi-grid');
+  if(kpiGrid){
+    let totalFormulas=document.querySelectorAll('.formula-block').length;
+    let totalQuiz=document.querySelectorAll('.quiz-q').length;
+    kpiGrid.innerHTML=
+      '<div class="kpi"><div class="label">Capítulos</div><div class="value">16</div></div>'+
+      '<div class="kpi"><div class="label">Algoritmos</div><div class="value">40+</div></div>'+
+      '<div class="kpi"><div class="label">Fórmulas</div><div class="value">'+totalFormulas+'</div></div>'+
+      '<div class="kpi"><div class="label">Quizzes</div><div class="value">'+totalQuiz+' Qs</div></div>';
+  }
+});
+</script>
+
+<!-- Knowledge Progress Bar -->
+<div class="knowledge-bar" id="knowledgeBar">
+  <span class="kb-badge">&#x25C6; Progresso</span>
+  <div class="kb-stat"><span class="kb-label">Capítulos</span><span class="kb-value" id="kbChapters">0/16</span></div>
+  <div class="kb-stat"><span class="kb-label">Quizzes</span><span class="kb-value" id="kbQuizzes">0/48</span></div>
+  <div class="kb-stat"><span class="kb-label">Labs</span><span class="kb-value" id="kbLabs">0/3</span></div>
+  <div class="kb-progress"><div class="kb-progress-fill" id="kbFill"></div></div>
+  <div class="kb-stat"><span class="kb-label">XP</span><span class="kb-value" id="kbXP">0</span></div>
+</div>
+
+<script>
+/* ===== INTERACTIVE LABS ENGINE ===== */
+(function(){
+  var KB = { chapters: 0, quizzes: 0, labs: 0, xp: 0 };
+  var visitedChapters = {};
+
+  function updateKB() {
+    var total = KB.chapters * 10 + KB.quizzes * 5 + KB.labs * 30;
+    KB.xp = Math.max(KB.xp, total);
+    var pct = Math.min(100, (KB.chapters / 16) * 50 + (KB.quizzes / 48) * 25 + (KB.labs / 3) * 25);
+    document.getElementById('kbChapters').textContent = KB.chapters + '/16';
+    document.getElementById('kbQuizzes').textContent = KB.quizzes + '/48';
+    document.getElementById('kbLabs').textContent = KB.labs + '/3';
+    document.getElementById('kbXP').textContent = KB.xp;
+    document.getElementById('kbFill').style.width = pct + '%';
+    if (KB.chapters > 0 || KB.quizzes > 0 || KB.labs > 0) {
+      document.getElementById('knowledgeBar').classList.add('visible');
+    }
+  }
+
+  // Track chapter visibility
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) {
+      if (e.isIntersecting && e.target.dataset.chapter) {
+        var ch = e.target.dataset.chapter;
+        if (!visitedChapters[ch]) { visitedChapters[ch] = true; KB.chapters++; updateKB(); }
+      }
+    });
+  }, { threshold: 0.3 });
+  document.querySelectorAll('.chapter[data-chapter]').forEach(function(ch) { observer.observe(ch); });
+
+  // Track quizzes
+  document.querySelectorAll('.quiz-option').forEach(function(opt) {
+    opt.addEventListener('click', function() {
+      var parent = this.parentElement;
+      if (parent.classList.contains('quiz-done')) return;
+      parent.classList.add('quiz-done');
+      KB.quizzes++;
+      updateKB();
+    });
+  });
+
+  /* ---- LAB 1: Regression Playground ---- */
+  (function() {
+    var canvas = document.getElementById('regressionCanvas');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    var W = canvas.parentElement.clientWidth - 60;
+    canvas.width = W;
+    canvas.height = 280;
+
+    // Synthetic data
+    var X = [1.1,1.9,2.8,3.5,4.2,5.0,5.8,6.7,7.4,8.1,9.0,9.8];
+    var Y = [3.8,4.9,5.7,6.1,7.3,8.2,8.5,9.4,9.9,10.8,11.7,12.2];
+    var n = X.length;
+    var xMin = 0, xMax = 11, yMin = 0, yMax = 16;
+    var margin = { top: 20, right: 30, bottom: 40, left: 50 };
+    var pw = W - margin.left - margin.right;
+    var ph = 280 - margin.top - margin.bottom;
+
+    function sx(x) { return margin.left + ((x - xMin) / (xMax - xMin)) * pw; }
+    function sy(y) { return margin.top + ph - ((y - yMin) / (yMax - yMin)) * ph; }
+
+    var theta0 = 3, theta1 = 1;
+    var gdTheta0 = 3, gdTheta1 = 1, gdRunning = false, gdIter = 0;
+    var learningRate = 0.005;
+    var maxIter = 200;
+
+    function mse(t0, t1) {
+      var sum = 0;
+      for (var i = 0; i < n; i++) { var e = (t0 + t1 * X[i]) - Y[i]; sum += e * e; }
+      return sum / n;
+    }
+    function r2(t0, t1) {
+      var yMean = Y.reduce(function(a,b){return a+b;},0) / n;
+      var ssRes = 0, ssTot = 0;
+      for (var i = 0; i < n; i++) { var p = t0 + t1 * X[i]; ssRes += (Y[i]-p)*(Y[i]-p); ssTot += (Y[i]-yMean)*(Y[i]-yMean); }
+      return ssTot > 0 ? 1 - ssRes / ssTot : 0;
+    }
+
+    function draw() {
+      var w = canvas.width;
+      if (w !== W) { W = w; pw = W - margin.left - margin.right; }
+      ctx.clearRect(0, 0, W, 280);
+
+      // Grid
+      ctx.strokeStyle = 'rgba(15,23,34,0.06)'; ctx.lineWidth = 0.5;
+      for (var i = yMin; i <= yMax; i += 2) { ctx.beginPath(); ctx.moveTo(sx(xMin), sy(i)); ctx.lineTo(sx(xMax), sy(i)); ctx.stroke(); }
+      for (var i = xMin; i <= xMax; i += 2) { ctx.beginPath(); ctx.moveTo(sx(i), sy(yMin)); ctx.lineTo(sx(i), sy(yMax)); ctx.stroke(); }
+
+      // Axes
+      ctx.strokeStyle = 'rgba(15,23,34,0.3)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(sx(xMin), sy(0)); ctx.lineTo(sx(xMax), sy(0)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(sx(0), sy(yMin)); ctx.lineTo(sx(0), sy(yMax)); ctx.stroke();
+
+      // Labels
+      ctx.fillStyle = '#5d6b7c'; ctx.font = '10px IBM Plex Mono';
+      ctx.textAlign = 'center';
+      for (var i = 2; i <= xMax; i += 2) { ctx.fillText(i, sx(i), sy(0) + 16); }
+      ctx.textAlign = 'right';
+      for (var i = 2; i <= yMax; i += 4) { ctx.fillText(i, sx(0) - 6, sy(i) + 4); }
+      ctx.save(); ctx.translate(12, sy(8)); ctx.rotate(-Math.PI/2); ctx.textAlign = 'center';
+      ctx.fillText('Life Satisfaction', 0, 0); ctx.restore();
+      ctx.textAlign = 'center'; ctx.fillText('GDP per capita (k USD)', sx(5.5), sy(0) + 32);
+
+      // Regression line
+      var y0 = theta0 + theta1 * xMin;
+      var y1 = theta0 + theta1 * xMax;
+      ctx.strokeStyle = '#0d7a73'; ctx.lineWidth = 2.5; ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(sx(xMin), sy(y0)); ctx.lineTo(sx(xMax), sy(y1)); ctx.stroke();
+
+      // Scatter points
+      for (var i = 0; i < n; i++) {
+        ctx.fillStyle = '#0d7a73'; ctx.beginPath();
+        ctx.arc(sx(X[i]), sy(Y[i]), 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath();
+        ctx.arc(sx(X[i]), sy(Y[i]), 2.5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Error lines
+      ctx.strokeStyle = 'rgba(184,92,64,0.3)'; ctx.lineWidth = 0.8; ctx.setLineDash([3,3]);
+      for (var i = 0; i < n; i++) {
+        var pred = theta0 + theta1 * X[i];
+        ctx.beginPath(); ctx.moveTo(sx(X[i]), sy(Y[i])); ctx.lineTo(sx(X[i]), sy(pred)); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // Display values
+      document.getElementById('regTheta0Val').textContent = theta0.toFixed(2);
+      document.getElementById('regTheta1Val').textContent = theta1.toFixed(2);
+      document.getElementById('regMSE').textContent = mse(theta0, theta1).toFixed(3);
+      var rr2 = r2(theta0, theta1);
+      var r2El = document.getElementById('regR2');
+      r2El.textContent = rr2.toFixed(3);
+      r2El.className = 'lm-value' + (rr2 > 0.8 ? ' good' : (rr2 < 0.4 ? ' bad' : ''));
+      document.getElementById('regIter').textContent = gdIter;
+    }
+
+    document.getElementById('regTheta0').addEventListener('input', function() {
+      theta0 = parseFloat(this.value); gdTheta0 = theta0; draw();
+    });
+    document.getElementById('regTheta1').addEventListener('input', function() {
+      theta1 = parseFloat(this.value); gdTheta1 = theta1; draw();
+    });
+
+    document.getElementById('regBtnAuto').addEventListener('click', function() {
+      if (gdRunning) { gdRunning = false; this.textContent = '\u25B6 Auto-Ajustar'; this.classList.remove('active'); return; }
+      gdRunning = true; gdIter = 0; gdTheta0 = 0; gdTheta1 = 0;
+      this.textContent = '\u23F9 Parar'; this.classList.add('active');
+      function step() {
+        if (!gdRunning || gdIter >= maxIter) { gdRunning = false; var btn = document.getElementById('regBtnAuto'); btn.textContent = '\u25B6 Auto-Ajustar'; btn.classList.remove('active'); return; }
+        var grad0 = 0, grad1 = 0;
+        for (var i = 0; i < n; i++) { var e = (gdTheta0 + gdTheta1 * X[i]) - Y[i]; grad0 += e; grad1 += e * X[i]; }
+        grad0 *= 2/n; grad1 *= 2/n;
+        gdTheta0 -= learningRate * grad0; gdTheta1 -= learningRate * grad1;
+        theta0 = gdTheta0; theta1 = gdTheta1; gdIter++;
+        document.getElementById('regTheta0').value = theta0;
+        document.getElementById('regTheta1').value = theta1;
+        draw();
+        requestAnimationFrame(function() { setTimeout(step, 30); });
+      }
+      step();
+    });
+
+    var lab1Used = false;
+    document.getElementById('regBtnAuto').addEventListener('click', function() { if (!lab1Used) { lab1Used = true; KB.labs++; updateKB(); } });
+    document.getElementById('regTheta0').addEventListener('input', function() { if (!lab1Used) { lab1Used = true; KB.labs++; updateKB(); } });
+    draw();
+  })();
+
+  /* ---- LAB 2: ROC Explorer ---- */
+  (function() {
+    var canvas2 = document.getElementById('rocInteractiveCanvas');
+    if (!canvas2) return;
+    var ctx2 = canvas2.getContext('2d');
+    var currentThreshold = 0.5;
+
+    function drawROC() {
+      var W = canvas2.parentElement.clientWidth - 60;
+      canvas2.width = W; canvas2.height = 280;
+      var m = { top: 25, right: 30, bottom: 40, left: 55 };
+      var pw = W - m.left - m.right, ph = 280 - m.top - m.bottom;
+
+      ctx2.clearRect(0, 0, W, 280);
+      // Grid
+      ctx2.strokeStyle = 'rgba(15,23,34,0.06)'; ctx2.lineWidth = 0.5;
+      for (var i = 0; i <= 1; i += 0.2) {
+        ctx2.beginPath(); ctx2.moveTo(m.left + i * pw, m.top); ctx2.lineTo(m.left + i * pw, m.top + ph); ctx2.stroke();
+        ctx2.beginPath(); ctx2.moveTo(m.left, m.top + ph - i * ph); ctx2.lineTo(m.left + pw, m.top + ph - i * ph); ctx2.stroke();
+      }
+      // Diagonal
+      ctx2.strokeStyle = 'rgba(15,23,34,0.15)'; ctx2.lineWidth = 1; ctx2.setLineDash([5,5]);
+      ctx2.beginPath(); ctx2.moveTo(m.left, m.top + ph); ctx2.lineTo(m.left + pw, m.top); ctx2.stroke();
+      ctx2.setLineDash([]);
+
+      // ROC curves (simulated)
+      var curves = [
+        { label: 'Bom (AUC=0.92)', color: '#0d7a73', fn: function(x) { return Math.pow(x, 0.35); } },
+        { label: 'Excelente (AUC=0.98)', color: '#4a7c46', fn: function(x) { return Math.pow(x, 0.12); } }
+      ];
+      curves.forEach(function(c) {
+        ctx2.strokeStyle = c.color; ctx2.lineWidth = 2;
+        ctx2.beginPath();
+        for (var i = 0; i <= 100; i++) {
+          var fpr = i / 100;
+          var tpr = c.fn(fpr);
+          var px = m.left + fpr * pw;
+          var py = m.top + ph - tpr * ph;
+          if (i === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+        }
+        ctx2.stroke();
+        // Fill
+        ctx2.fillStyle = c.color.replace(')', ',0.08)').replace('rgb', 'rgba');
+        if (c.color[0] === '#') ctx2.fillStyle = c.color + '18';
+        ctx2.lineTo(m.left + pw, m.top + ph); ctx2.lineTo(m.left, m.top + ph); ctx2.fill();
+      });
+
+      // Current threshold point on "Bom" curve
+      var curveFpr = 1 - currentThreshold;
+      var curveTpr = Math.pow(curveFpr, 0.35);
+      var px = m.left + curveFpr * pw;
+      var py = m.top + ph - curveTpr * ph;
+      ctx2.fillStyle = '#c4944a'; ctx2.beginPath();
+      ctx2.arc(px, py, 7, 0, Math.PI * 2); ctx2.fill();
+      ctx2.fillStyle = '#fff'; ctx2.beginPath();
+      ctx2.arc(px, py, 3, 0, Math.PI * 2); ctx2.fill();
+
+      // Simulation data for confusion matrix
+      var totalNeg = 900, totalPos = 100;
+      var tp = Math.round(totalPos * curveTpr);
+      var fn = totalPos - tp;
+      var fp = Math.round(totalNeg * curveFpr * 0.3);
+      var tn = totalNeg - fp;
+
+      document.getElementById('rocTP').textContent = tp;
+      document.getElementById('rocFP').textContent = fp;
+      document.getElementById('rocTN').textContent = tn;
+      document.getElementById('rocFN').textContent = fn;
+      var prec = tp / (tp + fp) || 0;
+      var rec = tp / (tp + fn) || 0;
+      var f1 = 2 * prec * rec / (prec + rec) || 0;
+      document.getElementById('rocPrec').textContent = prec.toFixed(3);
+      document.getElementById('rocRec').textContent = rec.toFixed(3);
+      document.getElementById('rocF1').textContent = f1.toFixed(3);
+    }
+
+    document.getElementById('rocThreshold').addEventListener('input', function() {
+      currentThreshold = parseInt(this.value) / 100;
+      document.getElementById('rocThresholdVal').textContent = currentThreshold.toFixed(2);
+      drawROC();
+      var lab2Used = document.getElementById('lab-roc').dataset.used;
+      if (!lab2Used) { document.getElementById('lab-roc').dataset.used = '1'; KB.labs++; updateKB(); }
+    });
+    drawROC();
+  })();
+
+  /* ---- LAB 3: Gradient Descent Visualizer ---- */
+  (function() {
+    var canvas3 = document.getElementById('gdCanvas');
+    if (!canvas3) return;
+    var ctx3 = canvas3.getContext('2d');
+
+    // Cost function: J(theta) = (theta - 2)^2 + sin(3*theta)*0.3 + 1
+    function J(t) { return (t - 2) * (t - 2) + Math.sin(3 * t) * 0.3 + 1; }
+    function gradJ(t) { return 2 * (t - 2) + 0.9 * Math.cos(3 * t); }
+
+    var theta = 4;
+    var eta = 0.15;
+    var iteration = 0;
+    var history = [];
+    var autoRunning = false;
+
+    function drawGD() {
+      var W = canvas3.parentElement.clientWidth - 60;
+      canvas3.width = W; canvas3.height = 280;
+      var m = { top: 20, right: 30, bottom: 35, left: 55 };
+      var pw = W - m.left - m.right, ph = 280 - m.top - m.bottom;
+      var tMin = -5, tMax = 5;
+
+      ctx3.clearRect(0, 0, W, 280);
+      // Grid
+      ctx3.strokeStyle = 'rgba(15,23,34,0.06)'; ctx3.lineWidth = 0.5;
+      for (var i = tMin; i <= tMax; i += 1) {
+        ctx3.beginPath(); ctx3.moveTo(m.left + ((i - tMin) / (tMax - tMin)) * pw, m.top);
+        ctx3.lineTo(m.left + ((i - tMin) / (tMax - tMin)) * pw, m.top + ph); ctx3.stroke();
+      }
+      for (var i = 0; i <= 20; i += 5) {
+        var y = m.top + ph - (i / 20) * ph;
+        ctx3.beginPath(); ctx3.moveTo(m.left, y); ctx3.lineTo(m.left + pw, y); ctx3.stroke();
+      }
+
+      // Axes
+      ctx3.strokeStyle = 'rgba(15,23,34,0.3)'; ctx3.lineWidth = 1;
+      ctx3.beginPath(); ctx3.moveTo(m.left, m.top); ctx3.lineTo(m.left, m.top + ph); ctx3.stroke();
+      ctx3.beginPath(); ctx3.moveTo(m.left, m.top + ph); ctx3.lineTo(m.left + pw, m.top + ph); ctx3.stroke();
+
+      // Cost curve
+      var jVals = [];
+      for (var i = 0; i <= 200; i++) {
+        var t = tMin + (i / 200) * (tMax - tMin);
+        jVals.push(J(t));
+      }
+      var jMax = Math.max.apply(null, jVals);
+      var jMin = Math.min.apply(null, jVals);
+
+      ctx3.strokeStyle = '#0d7a73'; ctx3.lineWidth = 2.5;
+      ctx3.beginPath();
+      for (var i = 0; i <= 200; i++) {
+        var t = tMin + (i / 200) * (tMax - tMin);
+        var px = m.left + ((t - tMin) / (tMax - tMin)) * pw;
+        var py = m.top + ph - ((jVals[i] - jMin) / (jMax - jMin + 0.5)) * ph;
+        if (i === 0) ctx3.moveTo(px, py); else ctx3.lineTo(px, py);
+      }
+      ctx3.stroke();
+
+      // History trail
+      if (history.length > 1) {
+        ctx3.strokeStyle = 'rgba(184,92,64,0.4)'; ctx3.lineWidth = 1.5; ctx3.setLineDash([4,4]);
+        ctx3.beginPath();
+        for (var i = 0; i < history.length; i++) {
+          var px = m.left + ((history[i] - tMin) / (tMax - tMin)) * pw;
+          var py = m.top + ph - ((J(history[i]) - jMin) / (jMax - jMin + 0.5)) * ph;
+          if (i === 0) ctx3.moveTo(px, py); else ctx3.lineTo(px, py);
+        }
+        ctx3.stroke(); ctx3.setLineDash([]);
+      }
+
+      // Current position
+      var cx = m.left + ((theta - tMin) / (tMax - tMin)) * pw;
+      var cy = m.top + ph - ((J(theta) - jMin) / (jMax - jMin + 0.5)) * ph;
+      ctx3.fillStyle = '#b85c40'; ctx3.beginPath();
+      ctx3.arc(cx, cy, 7, 0, Math.PI * 2); ctx3.fill();
+      ctx3.fillStyle = '#fff'; ctx3.beginPath();
+      ctx3.arc(cx, cy, 3, 0, Math.PI * 2); ctx3.fill();
+
+      // Minimum marker
+      var minX = m.left + ((2 - tMin) / (tMax - tMin)) * pw;
+      var minY = m.top + ph - ((J(2) - jMin) / (jMax - jMin + 0.5)) * ph;
+      ctx3.strokeStyle = '#4a7c46'; ctx3.lineWidth = 1; ctx3.setLineDash([2,2]);
+      ctx3.beginPath(); ctx3.moveTo(minX, m.top); ctx3.lineTo(minX, m.top + ph); ctx3.stroke();
+      ctx3.setLineDash([]);
+
+      // Labels
+      ctx3.fillStyle = '#5d6b7c'; ctx3.font = '10px IBM Plex Mono'; ctx3.textAlign = 'center';
+      ctx3.fillText('\u03B8* = 2.0', minX, m.top - 5);
+
+      // Display values
+      document.getElementById('gdThetaVal').textContent = theta.toFixed(3);
+      document.getElementById('gdThetaDisplay').textContent = theta.toFixed(4);
+      document.getElementById('gdCost').textContent = J(theta).toFixed(4);
+      document.getElementById('gdGrad').textContent = gradJ(theta).toFixed(4);
+      document.getElementById('gdIter').textContent = iteration;
+    }
+
+    function step() {
+      var g = gradJ(theta);
+      theta = theta - eta * g;
+      history.push(theta);
+      iteration++;
+      if (history.length > 50) history.shift();
+    }
+
+    document.getElementById('gdEta').addEventListener('input', function() {
+      eta = parseInt(this.value) / 100;
+      document.getElementById('gdEtaVal').textContent = eta.toFixed(2);
+    });
+    document.getElementById('gdTheta0').addEventListener('input', function() {
+      theta = parseFloat(this.value);
+      history = [theta]; iteration = 0;
+      drawGD();
+    });
+    document.getElementById('gdBtnStep').addEventListener('click', function() { step(); drawGD(); });
+    document.getElementById('gdBtnAuto').addEventListener('click', function() {
+      if (autoRunning) { autoRunning = false; this.textContent = '\u23F5 Auto'; this.classList.remove('active'); return; }
+      autoRunning = true; this.textContent = '\u23F9 Parar'; this.classList.add('active');
+      var lab3Used = document.getElementById('lab-gd').dataset.used;
+      if (!lab3Used) { document.getElementById('lab-gd').dataset.used = '1'; KB.labs++; updateKB(); }
+      function autoStep() {
+        if (!autoRunning) return;
+        step(); drawGD();
+        if (Math.abs(gradJ(theta)) < 0.01) { autoRunning = false; document.getElementById('gdBtnAuto').textContent = '\u23F5 Auto'; document.getElementById('gdBtnAuto').classList.remove('active'); return; }
+        requestAnimationFrame(function() { setTimeout(autoStep, 120); });
+      }
+      autoStep();
+    });
+    document.getElementById('gdBtnReset').addEventListener('click', function() {
+      autoRunning = false;
+      document.getElementById('gdBtnAuto').textContent = '\u23F5 Auto';
+      document.getElementById('gdBtnAuto').classList.remove('active');
+      theta = parseFloat(document.getElementById('gdTheta0').value);
+      history = [theta]; iteration = 0; drawGD();
+    });
+
+    drawGD();
+  })();
+
+  updateKB();
+  setTimeout(function() { updateKB(); }, 2000);
+})();
+</script>
+</body>
+</html>
